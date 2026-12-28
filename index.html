@@ -59,13 +59,10 @@ const scene=new T.Scene();scene.background=new T.Color(0x1a1030);scene.fog=new T
 const cam=new T.PerspectiveCamera(65,1,.1,400);
 scene.add(new T.HemisphereLight(0x8877cc,0x221100,.8));
 const sun=new T.DirectionalLight(0xffaa88,.5);sun.position.set(3,8,6);scene.add(sun);
-
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t}
 function box(w,h,d,m,x,y,z,p){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o}
 const std=(color,roughness=.6,metalness=.2,extra={})=>new T.MeshStandardMaterial(Object.assign({color,roughness,metalness},extra));
 const glow=c=>new T.MeshBasicMaterial({color:c});
-
-// 3: planar reflection under 2: worn asphalt
 const mirror=new T.Reflector(new T.PlaneGeometry(18,400),{textureWidth:512,textureHeight:1024,color:0x777788});
 mirror.rotation.x=-Math.PI/2;mirror.position.z=-180;scene.add(mirror);
 const asphalt=tex(512,512,g=>{g.fillStyle='#14131a';g.fillRect(0,0,512,512);
@@ -75,8 +72,6 @@ asphalt.repeat.set(1,30);
 const road=new T.Mesh(new T.PlaneGeometry(18,400),std(0xffffff,.35,.3,{map:asphalt,transparent:true,opacity:.72}));
 road.rotation.x=-Math.PI/2;road.position.set(0,.01,-180);scene.add(road);
 for(const s of[-1,1])box(5,.3,400,std(0x2b2833,.8),s*11.5,.1,-180);
-
-// 1+2: detailed buildings with brick and lit windows
 function facade(){const lit=[];
 for(let y=0;y<8;y++)for(let x=0;x<5;x++)lit.push([x*50+12,y*62+14,Math.random()<.35?['#ffd58a','#9fd8ff','#ff9ad5'][R(0,3)|0]:null]);
 const base=tex(256,512,g=>{g.fillStyle='#2a1c22';g.fillRect(0,0,256,512);
@@ -96,15 +91,12 @@ for(let y=4;y<h;y+=R(5,8))box(.5,.25,10.7,ledge,s*13.4,y,0,g);
 box(.4,h,.5,ledge,s*13.4,h/2,5,g);box(1.6,.2,8,glow(i%2?0xff3ea5:0x3ef0ff),s*13,3.2,0,g);
 const sg=box(.25,R(4,6),1.2,signs[R(0,8)|0],s*12.6,R(6,10),R(-3,3),g);sg.rotation.y=.5*-s;
 g.position.z=-i*12;scene.add(g);movers.push(g)}
-// 5: street lamps with visible beams, plus gantries
 const beam=new T.MeshBasicMaterial({color:0xffc477,transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
 for(let i=0;i<8;i++){const g=new T.Group(),s=i%2?1:-1;
 box(.2,7,.2,ledge,s*9.6,3.5,0,g);box(2.4,.15,.2,ledge,s*8.5,7,0,g);box(.8,.2,.4,glow(0xffd9a0),s*7.4,6.9,0,g);
 const c=new T.Mesh(new T.ConeGeometry(2.6,7,20,1,true),beam);c.position.set(s*7.4,3.4,0);g.add(c);
 if(i%4==0){box(20,.5,.4,ledge,0,8,0,g);for(const x of[-6,0,6])box(.3,.6,.3,glow(0x22ff88),x,7.4,.1,g)}
 g.position.z=-i*27;scene.add(g);movers.push(g)}
-
-// reflections for paint and glass: a small neon studio
 {const e=new T.Scene();e.background=new T.Color(0x1c1430);
 [[0xff3ea5,-8,2,0],[0x3ef0ff,8,3,-2],[0xffc477,0,8,0],[0x8866ff,0,3,9],[0xffffff,3,6,-8]].forEach(([c,x,y,z])=>box(4,1.5,4,glow(c),x,y,z,e));
 scene.environment=new T.PMREMGenerator(ren).fromScene(e,.04).texture}
@@ -133,15 +125,11 @@ const pool=new T.Mesh(new T.PlaneGeometry(5,14),new T.MeshBasicMaterial({map:tex
 pool.rotation.x=-Math.PI/2;pool.position.set(0,.05,-9);me.add(pool);
 const flames=[-.42,.42].map(x=>{const f=new T.Mesh(new T.ConeGeometry(.13,1.1,12),glow(0x55ccff));f.rotation.x=Math.PI/2;f.position.set(x,.43,2.95);f.visible=false;me.add(f);return f});
 const traffic=[0xdddddd,0x2255aa,0x881122,0x222222].map((c,i)=>{const o=car(c);o.position.set([-6,0,6][i%3],0,-45-i*40);return o});
-
-// 6: rain
 const N=900,pos=new Float32Array(N*6);
 function drop(i,y){const x=R(-14,14),z=R(-40,10);pos.set([x,y,z,x,y-.7,z+.15],i*6)}
 for(let i=0;i<N;i++)drop(i,R(0,16));
 const rg=new T.BufferGeometry();rg.setAttribute('position',new T.BufferAttribute(pos,3));
 const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x99aadd,transparent:true,opacity:.35}));rain.frustumCulled=false;scene.add(rain);
-
-// 4: bloom, 6: colour grade
 const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(scene,cam));
 comp.addPass(new T.UnrealBloomPass(new T.Vector2(512,512),.9,.5,.6));
 comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},
@@ -149,7 +137,6 @@ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*model
 fragmentShader:`uniform sampler2D tDiffuse;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb;
 float l=dot(c,vec3(.3,.6,.1));c=(c-.5)*1.08+.52;c*=mix(vec3(.88,.98,1.18),vec3(1.14,1.02,.9),l);
 c*=1.-.6*pow(distance(v,vec2(.5)),2.);gl_FragColor=vec4(c,1.);}`}));
-
 function size(){const tall=innerHeight>innerWidth,w=Math.max(innerWidth,innerHeight),h=Math.min(innerWidth,innerHeight),s=$('stage').style;
 s.width=w+'px';s.height=h+'px';s.transform=tall?`translateX(${innerWidth}px) rotate(90deg)`:'none';
 ren.setSize(w,h);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
@@ -184,9 +171,7 @@ if(t.position.z>15){t.position.z=R(-190,-130);t.position.x=[-6,0,6][R(0,3)|0];t.
 const dx=Math.abs(t.position.x-me.position.x);
 if(!hit&&Math.abs(t.position.z)<3.8&&dx<2.1){v*=.25;hit=1.5;if(navigator.vibrate)navigator.vibrate(150);say('CRASH!',1);t.userData.passed=true}
 if(!t.userData.passed&&t.position.z>3.8){t.userData.passed=true;if(dx<4){bonus+=100;say('NEAR MISS +100')}}}
-if(police){calm=0;if(!chasing&&v>50){chasing=true;gap=16;say('POLICE! Stay fast to lose them')}}
-if(mode&&!chasing)calm+=dt;
-if(mode&&!chasing&&calm>8&&v>50){chasing=true;gap=16;say('POLICE! Stay fast to lose them')}
+if(mode&&!chasing){calm+=dt;if(calm>8&&v>50){chasing=true;gap=16;say('POLICE! Stay fast to lose them')}}
 if(chasing){cop.visible=true;gap+=(v-60)*dt*.12;cop.position.z=gap;cop.position.x+=(me.position.x-cop.position.x)*dt*2;
 lamps.forEach((l,i)=>l.visible=(Math.floor(now/180)+i)%2>0);
 if(gap<4){over=true;say('BUSTED! Score '+score(),1e9);$('again').hidden=false}
@@ -205,9 +190,7 @@ const sc=score();if(sc>best){best=sc;try{localStorage.setItem('nrrBest',best)}ca
 $('score').textContent='Score '+sc+' · Best '+best;
 comp.render();requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
-
-// police, score and sound
-var bonus=0,best=0,note=0,calm=0,gap=16,chasing=false,over=false,mode=false,police=false,muted=false,ac,osc,eg,rg2;
+var bonus=0,best=0,note=0,calm=0,gap=16,chasing=false,over=false,mode=false,muted=false,ac,osc,eg,rg2;
 try{best=+localStorage.getItem('nrrBest')||0}catch(e){}
 var cop=car(0xf2f2f2);cop.visible=false;
 var lamps=[[-.4,0xff0033],[.4,0x0066ff]].map(([x,c])=>box(.55,.22,.35,glow(c),x,1.78,.27,cop));
