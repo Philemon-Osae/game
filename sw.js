@@ -1,5 +1,5 @@
 
-const CACHE = 'neon-rain-v10';
+const CACHE = 'neon-rain-v20';
 const FILES = [
   "./",
   "index.html",
