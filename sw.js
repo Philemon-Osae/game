@@ -1,5 +1,5 @@
 // Change the version number every time you update the game
-const CACHE = 'neon-rain-v2';
+const CACHE = 'neon-rain-v3';
 const FILES = [
   "./",
   "index.html",
