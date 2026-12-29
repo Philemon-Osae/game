@@ -1,11 +1,11 @@
-const CACHE = 'neon-rain-v25';
+const CACHE = 'neon-rain-v27';
 const FILES = [
   "./",
   "index.html",
   "manifest.json",
-  "v19fix.js",
   "v19pwa.js",
-  "v25upgrade.js", 
+  "v25upgrade.js",
+  "v26fix.js",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
@@ -19,7 +19,6 @@ const FILES = [
   "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js",
   "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"
 ];
-
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE).then(async (c) => {
@@ -27,13 +26,11 @@ self.addEventListener('install', e => {
     }).then(() => self.skipWaiting())
   );
 });
-
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('neon-rain-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (e.request.mode === 'navigate') {
