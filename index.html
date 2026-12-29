@@ -1,38 +1,91 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Nitro Street v88 MATURE</title><meta name="theme-color" content="#0a0a0a">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nitro Street v90 Landscape Perfect</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#0a0a0a;color:#e8e8e8;font:600 13px Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;letter-spacing:.2px}
-canvas#game{position:fixed;inset:0;width:100%;height:100%}
-button{font:600 12px Inter,system-ui;color:#ddd;border:1px solid #ffffff22;background:rgba(10,10,10,.72);border-radius:8px;touch-action:none;cursor:pointer;letter-spacing:.4px;text-transform:uppercase}
+html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#0a0a0a;color:#e8e8e8;font:600 13px Inter,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none;position:fixed;inset:0}
+canvas#game{position:fixed;inset:0;width:100%!important;height:100%!important;height:100dvh!important;display:block}
+button{font:600 clamp(10px,1.8vw,12px) Inter,system-ui;color:#ddd;border:1px solid #ffffff22;background:rgba(10,10,10,.72);border-radius:8px;touch-action:none;cursor:pointer;letter-spacing:.4px;text-transform:uppercase;backdrop-filter:blur(6px);min-height:36px}
 button:active{background:#fff;color:#000}
-.screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,8,.92);text-align:center;padding:20px}
-.screen h1{margin:0;font-size:clamp(38px,10vw,72px);line-height:.9;font-weight:900;letter-spacing:-2px;color:#fff}h1 span{color:#c8c8c8;font-weight:300}
-.screen button{width:min(280px,80vw);padding:14px;border-radius:8px}.go{background:#fff;color:#000;border:0;font-weight:800}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,14px);background:rgba(5,5,8,.94);text-align:center;padding:calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));overflow-y:auto}
+.screen h1{margin:0;font-size:clamp(34px,11vw,72px);line-height:.9;font-weight:900;letter-spacing:-2px;color:#fff}h1 span{color:#c8c8c8;font-weight:300}
+.screen button{width:min(280px,82vw);padding:14px;border-radius:8px}.go{background:#fff;color:#000;border:0;font-weight:800}
 [hidden]{display:none!important}
-#info{position:fixed;left:12px;top:12px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:8px;pointer-events:none;z-index:4;backdrop-filter:blur(6px);border:1px solid #ffffff14}
-#info b{font-size:24px;font-weight:800}
-#map{position:fixed;right:12px;top:62px;width:104px;height:104px;border-radius:50%;background:#0a0a0a;border:1px solid #ffffff33;z-index:4;opacity:.9}
-.row{position:fixed;display:flex;gap:7px;align-items:flex-end;z-index:4;flex-wrap:wrap}
-.row button{width:60px;height:60px;border-radius:10px}
-#top{right:12px;top:12px}#top button{width:40px;height:40px;border-radius:8px}
-#gradeBar{left:12px;bottom:86px}#gradeBar button{width:auto;height:32px;padding:0 10px;font-size:10px}
-#msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:6;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
-.sub{font-size:11px;color:#999;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+#info{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px;pointer-events:none;z-index:4;backdrop-filter:blur(6px);border:1px solid #ffffff14;max-width:42vw}
+#info b{font-size:clamp(18px,4vw,24px);font-weight:800}
+#stats{font-size:clamp(9px,2vw,11px);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#map{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(56px + env(safe-area-inset-top));width:clamp(76px,20vw,112px);height:clamp(76px,20vw,112px);border-radius:50%;background:#0a0a0a;border:1px solid #ffffff33;z-index:4;opacity:.92;aspect-ratio:1}
+.row{position:fixed;display:flex;gap:6px;align-items:flex-end;z-index:4;flex-wrap:wrap}
+.row button{width:clamp(48px,12vw,64px);height:clamp(48px,12vw,64px);border-radius:10px;display:flex;align-items:center;justify-content:center}
+#top{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));justify-content:flex-end;max-width:60vw}
+#top button{width:clamp(36px,8vw,42px);height:clamp(36px,8vw,42px);border-radius:8px}
+#gradeBar{left:calc(10px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom));max-width:58vw}
+#gradeBar button{width:auto;height:32px;padding:0 10px;font-size:10px}
+#controlsL{left:calc(10px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom))}
+#controlsR{right:calc(10px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));justify-content:flex-end}
+#msg{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(0,0,0,.75);padding:8px 14px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:6;font-size:clamp(10px,2.4vw,12px);letter-spacing:.5px;text-transform:uppercase;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:clamp(10px,2.4vw,11px);color:#999;font-weight:500;letter-spacing:1px;text-transform:uppercase}
+
+/* ===== LANDSCAPE PERFECT - ALL DEVICES ===== */
+@media (orientation:landscape){
+  /* Top HUD: compact, no overlap */
+  #info{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));padding:4px 8px;max-width:30vw}
+  #info b{font-size:clamp(16px,3.5vh,20px)}
+  #top{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));gap:4px;max-width:38vw}
+  #top button{width:clamp(30px,6.5vh,38px);height:clamp(30px,6.5vh,38px);font-size:9px}
+  /* Map: smaller, tucked under top buttons, never blocks road */
+  #map{width:clamp(58px,13vh,72px);height:clamp(58px,13vh,72px);top:calc(46px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right))}
+  #msg{top:calc(10px + env(safe-area-inset-top));font-size:10px;padding:6px 10px}
+  /* Grade bar: move to TOP CENTER, not bottom - so it never covers Gas */
+  #gradeBar{left:50%;transform:translateX(-50%);bottom:auto;top:calc(8px + env(safe-area-inset-top));max-width:36vw;justify-content:center;flex-wrap:nowrap}
+  #gradeBar button{height:28px;padding:0 8px;font-size:9px}
+  /* Controls: LEFT = steering, RIGHT = gas/brake/nitro, bottom corners, big touch targets */
+  #controlsL{left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom));gap:8px}
+  #controlsL button{width:clamp(52px,11vh,62px);height:clamp(52px,11vh,62px);font-size:11px}
+  #controlsR{right:calc(10px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));gap:8px}
+  #controlsR button{width:clamp(52px,11vh,62px);height:clamp(52px,11vh,62px);font-size:11px}
+  #controlsR button[data-k="w"]{width:clamp(62px,13vh,74px);height:clamp(62px,13vh,74px);background:#fff;color:#000;font-weight:800}
+  .screen h1{font-size:clamp(28px,6vw,48px)}
+  .screen{padding:8px;gap:8px}
+}
+/* LANDSCAPE SHORT - iPhone SE landscape, Galaxy Fold landscape, height < 400 */
+@media (orientation:landscape) and (max-height:400px){
+  #map{width:52px;height:52px;top:calc(42px + env(safe-area-inset-top))}
+  #gradeBar{display:none} /* Hide grade bar on very short landscape - no clutter, use menu */
+  #controlsL button,#controlsR button{width:46px;height:46px;font-size:10px}
+  #controlsR button[data-k="w"]{width:56px;height:56px}
+  #info{padding:3px 6px}#info b{font-size:16px}
+  #top button{width:30px;height:30px}
+}
+/* LANDSCAPE TABLET / DESKTOP - iPad landscape, PC */
+@media (orientation:landscape) and (min-width:768px){
+  #map{width:96px;height:96px;top:calc(52px + env(safe-area-inset-top))}
+  #controlsL{left:22px;bottom:18px}#controlsR{right:22px;bottom:18px}
+  #controlsL button,#controlsR button{width:68px;height:68px}
+  #gradeBar{top:calc(12px + env(safe-area-inset-top))}
+}
+/* PORTRAIT - keep v89 */
+@media (orientation:portrait) and (max-width:360px){
+  #top{max-width:58vw;gap:4px}#top button{width:32px;height:32px;font-size:9px}
+  #gradeBar{max-width:52vw}#gradeBar button{padding:0 7px;font-size:9px}
+  .row button{width:46px;height:46px;font-size:10px}
+  #map{width:72px;height:72px}
+}
 </style></head><body>
 <canvas id="game"></canvas>
-<div id="info"><b id="spd">0</b> <span style="font-size:11px;opacity:.7">KM/H</span><br><span id="stats" style="font-size:11px;opacity:.8"></span></div>
+<div id="info"><b id="spd">0</b> <span style="font-size:10px;opacity:.7">KM/H</span><br><span id="stats"></span></div>
 <canvas id="map" width="220" height="220"></canvas>
 <div id="msg" hidden></div>
 <div class="row" id="top"><button id="foot">Walk</button><button id="view">Cam</button><button id="horn">Horn</button><button id="pause">II</button><button id="reflectBtn">Wet</button></div>
 <div class="row" id="gradeBar"><button onclick="setGrade('mature')">Mature</button><button onclick="setGrade('night')">Night</button><button onclick="setGrade('day')">Day</button><button onclick="setGrade('cinema')">Cinema</button></div>
-<div class="row" style="left:12px;bottom:12px"><button data-k="a">Left</button><button data-k="d">Right</button></div>
-<div class="row" style="right:12px;bottom:12px"><button data-k=" ">Nitro</button><button data-k="s">Brake</button><button data-k="w">Gas</button></div>
-<div class="screen" id="menu"><div class="sub">Phil Jazzy Presents • Accra, Ghana</div><h1>NITRO<br><span>STREET</span></h1><div class="sub">v88 Mature • Open World • Osu</div>
+<div class="row" id="controlsL"><button data-k="a">Left</button><button data-k="d">Right</button></div>
+<div class="row" id="controlsR"><button data-k=" ">Nitro</button><button data-k="s">Brake</button><button data-k="w">Gas</button></div>
+<div class="screen" id="menu"><div class="sub">Phil Jazzy Presents • Accra, Ghana</div><h1>NITRO<br><span>STREET</span></h1><div class="sub">v90 Landscape Perfect • Open World • Osu</div>
 <button class="go" id="play">Play</button><button id="reset">New Game</button>
-<div style="font-size:12px;color:#888;max-width:320px;line-height:1.5">Drive through Osu. Collect cash. Avoid traffic. Police will pursue after a collision.</div><div class="sub">Portrait + Landscape Supported</div></div>
+<div style="font-size:12px;color:#888;max-width:320px;line-height:1.5">Drive through Osu. Collect cash. Avoid traffic. Police will pursue after a collision.</div><div class="sub" id="deviceInfo">Loading...</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
@@ -43,58 +96,52 @@ button:active{background:#fff;color:#000}
 <script>
 const $=id=>document.getElementById(id),T=window.THREE,R=(a,b)=>a+Math.random()*(b-a);
 if(!T){$('menu').textContent='Could not load. Check your internet and reload.';throw new Error('three.js missing')}
+const isPhone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isSmallPhone=Math.min(innerWidth,innerHeight)<380;
+const isTablet=/iPad|Tablet/i.test(navigator.userAgent)||(innerWidth>=768&&isPhone);
+const isDesktop=!isPhone;
 let S={coins:500,fuel:100,dmg:0,x:0,z:20};
 try{Object.assign(S,JSON.parse(localStorage.getItem('nitroSave')))}catch(e){}
 const save=()=>{try{localStorage.setItem('nitroSave',JSON.stringify(S))}catch(e){}};
-const ren=new T.WebGLRenderer({canvas:$('game'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
-ren.shadowMap.enabled=true;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;ren.outputEncoding=T.sRGBEncoding;
-// MATURE: Grey-blue hazy sky, not purple
+const ren=new T.WebGLRenderer({canvas:$('game'),antialias:!isSmallPhone,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,isSmallPhone?1.2:isPhone?1.5:isTablet?1.8:2));
+ren.shadowMap.enabled=!isSmallPhone;ren.shadowMap.type=T.PCFShadowMap;
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.02;ren.outputEncoding=T.sRGBEncoding;
 const scene=new T.Scene();scene.background=new T.Color(0x8a9aa8);scene.fog=new T.Fog(0x8a9aa8,90,260);
 const cam=new T.PerspectiveCamera(62,1,.1,400);
-scene.add(new T.HemisphereLight(0xdfe8ee,0x3a3a3a,0.95));
-scene.add(new T.AmbientLight(0xffffff,0.28));
-// MATURE: Soft warm-white sun, not orange cartoon
-const sun=new T.DirectionalLight(0xfff2dd,1.35);sun.position.set(60,90,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-// ===== PBR - MATURE TEXTURES: Dull, Dirty, Real =====
-function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t}
-function noise(g,w,h,amt,alpha){for(let i=0;i<6000;i++){const v=Math.random()*amt;g.fillStyle=`rgba(${v},${v},${v},${alpha})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
-// MATURE ASPHALT: Dark grey, faded, dirty
+scene.add(new T.HemisphereLight(0xdfe8ee,0x3a3a3a,0.95));scene.add(new T.AmbientLight(0xffffff,0.28));
+const sun=new T.DirectionalLight(0xfff2dd,1.35);sun.position.set(60,90,40);sun.castShadow=!isSmallPhone;sun.shadow.mapSize.set(isSmallPhone?512:2048,isSmallPhone?512:2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
+function canvasTex(w,h,draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=isSmallPhone?2:8;return t}
+function noise(g,w,h,amt,alpha){const n=isSmallPhone?3000:6000;for(let i=0;i<n;i++){const v=Math.random()*amt;g.fillStyle=`rgba(${v},${v},${v},${alpha})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1+Math.random()*2)}}
 const asphaltMap=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#333436';g.fillRect(0,0,w,h);noise(g,w,h,35,0.22);g.strokeStyle='rgba(0,0,0,0.35)';for(let i=0;i<14;i++){g.beginPath();g.moveTo(Math.random()*w,Math.random()*h);g.lineTo(Math.random()*w,Math.random()*h);g.stroke()}for(let i=0;i<250;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.06})`;g.fillRect(Math.random()*w,Math.random()*h,1,1)}},8,8);
 const asphaltRough=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d0d0d0';g.fillRect(0,0,w,h);noise(g,w,h,30,0.35)},8,8);
-// MATURE CONCRETE: Beige-grey, stained
 const concreteMap=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#9a938a';g.fillRect(0,0,w,h);noise(g,w,h,22,0.25);for(let i=0;i<18;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*0.06})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,12+Math.random()*28,0,7);g.fill()}},2,2);
 function carPaintTexture(base){return canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<1200;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*0.18})`;g.fillRect(Math.random()*w,Math.random()*h,1,1)}for(let i=0;i<600;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*0.12})`;g.fillRect(Math.random()*w,Math.random()*h,1,1)}},2,2)}
 const lam=c=>new T.MeshStandardMaterial({color:c,roughness:0.92,metalness:0.02,map:concreteMap,bumpMap:concreteMap,bumpScale:0.015});
 const glow=c=>new T.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.1,emissive:c,emissiveIntensity:0.35});
 const roadMatPBR=new T.MeshStandardMaterial({map:asphaltMap,roughnessMap:asphaltRough,roughness:1,metalness:0,bumpMap:asphaltMap,bumpScale:0.02});
-// MATURE CAR PAINT: Low metal, matte clearcoat, no glitter
 function carPaintMat(colorHex){const hex='#'+colorHex.toString(16).padStart(6,'0');return new T.MeshPhysicalMaterial({color:colorHex,map:carPaintTexture(hex),metalness:0.35,roughness:0.42,clearcoat:0.6,clearcoatRoughness:0.25,envMapIntensity:0.7})}
 const glassMatPBR=new T.MeshPhysicalMaterial({color:0x1a2025,metalness:0,roughness:0.08,transparent:true,opacity:0.82,clearcoat:0.6,envMapIntensity:0.8});
 const chromeMat=new T.MeshStandardMaterial({color:0xb8b8b8,metalness:0.9,roughness:0.28,envMapIntensity:0.8});
 const tyreMat=new T.MeshStandardMaterial({color:0x141414,roughness:0.95,metalness:0,bumpMap:asphaltMap,bumpScale:0.015});
 try{const pmrem=new T.PMREMGenerator(ren);const es=new T.Scene();es.background=new T.Color(0x9aa8b0);const el=new T.DirectionalLight(0xffffff,1.2);el.position.set(10,20,10);es.add(el);scene.environment=pmrem.fromScene(es,0.04).texture}catch(e){}
-// ===== PLANAR REFLECTION - Subtle Wet, Not Mirror =====
-const isPhone=/Android|iPhone/i.test(navigator.userAgent);const reflQ=isPhone?512:1024;
-let reflector=null,wetRoadMat=null,reflectionOn=true;
+const reflQ=isSmallPhone?256:isPhone?512:1024;
+let reflector=null,wetRoadMat=null,reflectionOn=!isSmallPhone;
 try{
 reflector=new T.Reflector(new T.PlaneGeometry(520,520),{clipBias:0.003,textureWidth:reflQ,textureHeight:reflQ,color:0x555555});
-reflector.rotation.x=-Math.PI/2;reflector.position.y=0.01;scene.add(reflector);
-wetRoadMat=new T.MeshStandardMaterial({map:asphaltMap,roughnessMap:asphaltRough,roughness:0.55,metalness:0.08,transparent:true,opacity:0.88,bumpMap:asphaltMap,bumpScale:0.015});
+reflector.rotation.x=-Math.PI/2;reflector.position.y=0.01;reflector.visible=reflectionOn;scene.add(reflector);
+wetRoadMat=new T.MeshStandardMaterial({map:asphaltMap,roughnessMap:asphaltRough,roughness:0.55,metalness:0.08,transparent:true,opacity:reflectionOn?0.88:1,bumpMap:asphaltMap,bumpScale:0.015});
 const wetRoad=new T.Mesh(new T.PlaneGeometry(520,520),wetRoadMat);wetRoad.rotation.x=-Math.PI/2;wetRoad.position.y=0.02;wetRoad.receiveShadow=true;scene.add(wetRoad);
-function makePuddle(x,z,w,d){const p=new T.Reflector(new T.PlaneGeometry(w,d),{clipBias:0.003,textureWidth:512,textureHeight:512,color:0x666666});p.rotation.x=-Math.PI/2;p.position.set(x,0.03,z);scene.add(p);return p}
-makePuddle(20,-30,12,7);makePuddle(-40,30,9,9);makePuddle(70,60,14,6);
+if(!isSmallPhone){function makePuddle(x,z,w,d){const p=new T.Reflector(new T.PlaneGeometry(w,d),{clipBias:0.003,textureWidth:512,textureHeight:512,color:0x666666});p.rotation.x=-Math.PI/2;p.position.set(x,0.03,z);scene.add(p)}makePuddle(20,-30,12,7);makePuddle(-40,30,9,9);makePuddle(70,60,14,6)}
 }catch(e){const rm=new T.Mesh(new T.PlaneGeometry(520,520),roadMatPBR);rm.rotation.x=-Math.PI/2;rm.position.y=-0.06;scene.add(rm)}
 function toggleReflection(){reflectionOn=!reflectionOn;if(reflector)reflector.visible=reflectionOn;if(wetRoadMat){wetRoadMat.opacity=reflectionOn?0.88:1;wetRoadMat.roughness=reflectionOn?0.55:0.95}toast(reflectionOn?'Wet Road On':'Wet Road Off')}
 $('reflectBtn').onclick=toggleReflection;
-// ===== COLOR GRADING - MATURE: Desaturated, Filmic, Not Cartoon =====
 const ColorGradeShader={uniforms:{tDiffuse:{value:null},exposure:{value:1.02},contrast:{value:1.08},saturation:{value:0.88},temperature:{value:0.02},tint:{value:0.0},lift:{value:0.04},vignette:{value:0.28},grain:{value:0.008},time:{value:0}},vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,fragmentShader:`uniform sampler2D tDiffuse;uniform float exposure,contrast,saturation,temperature,tint,lift,vignette,grain,time;varying vec2 vUv;void main(){vec4 tex=texture2D(tDiffuse,vUv);vec3 col=tex.rgb;col*=exposure;col.r+=temperature;col.b-=temperature;col.g+=tint*0.5;col=(col-0.5)*contrast+0.5+lift;float lum=dot(col,vec3(0.299,0.587,0.114));col=mix(vec3(lum),col,saturation);col=col*(1.0-lift)+vec3(lift*0.08);float dist=distance(vUv,vec2(0.5));col*=1.0-vignette*smoothstep(0.4,0.9,dist);float g=fract(sin(dot(vUv+time,vec2(12.9898,78.233)))*43758.5453);col+=(g-0.5)*grain;col=clamp(col,0.0,1.0);gl_FragColor=vec4(col,tex.a);}`};
 let composer=null,gradePass=null;
-try{composer=new T.EffectComposer(ren);composer.addPass(new T.RenderPass(scene,cam));gradePass=new T.ShaderPass(ColorGradeShader);gradePass.renderToScreen=true;composer.addPass(gradePass)}catch(e){}
-// MATURE PRESETS: All desaturated, no teal-orange cartoon
+if(!isSmallPhone){try{composer=new T.EffectComposer(ren);composer.addPass(new T.RenderPass(scene,cam));gradePass=new T.ShaderPass(ColorGradeShader);gradePass.renderToScreen=true;composer.addPass(gradePass)}catch(e){}}
 const GRADE_PRESETS={mature:{exposure:1.02,contrast:1.08,saturation:0.88,temperature:0.02,tint:0.0,vignette:0.28,grain:0.008},day:{exposure:1.08,contrast:1.05,saturation:0.92,temperature:0.01,tint:0.0,vignette:0.18,grain:0.005},night:{exposure:0.88,contrast:1.18,saturation:0.85,temperature:-0.02,tint:0.02,vignette:0.48,grain:0.012},cinema:{exposure:0.98,contrast:1.16,saturation:0.80,temperature:0.02,tint:0.01,vignette:0.55,grain:0.015}};
 function setGrade(name){const p=GRADE_PRESETS[name];if(!p||!gradePass)return;for(let k in p)if(gradePass.uniforms[k])gradePass.uniforms[k].value=p[k];toast('Grade: '+name)}
 window.setGrade=setGrade;
-// ===== WORLD - MATURE BUILDINGS: Concrete, Beige, Dirty White, No Lego =====
 function box(w,h,d,m,x,y,z,p){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o}
 function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new T.CanvasTexture(c)}
 const lineMat=new T.MeshStandardMaterial({color:0xd8d8d8,roughness:0.9});
@@ -104,17 +151,16 @@ const NAMES={'-1,-1':'PALACE MALL','0,-1':'MELCOM OSU','-1,0':'POLICE STATION','
 for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){const x=i*60+30,z=j*60+30,name=NAMES[i+','+j];
 box(46,.25,46,lam(0x6a655e),x,.05,z);
 const w=name?30:R(20,36),d=name?30:R(20,36),h=name?16:R(9,28);
-const bm=box(w,h,d,fronts[(i*3+j+20)%5],x,h/2,z);bm.castShadow=true;walls.push([x,z,w/2+1.4,d/2+1.4]);
+const bm=box(w,h,d,fronts[(i*3+j+20)%5],x,h/2,z);bm.castShadow=!isSmallPhone;walls.push([x,z,w/2+1.4,d/2+1.4]);
 if(name){const m=new T.MeshStandardMaterial({color:0x222222,roughness:0.7});m.map=tex(512,96,g=>{g.fillStyle='#1a1a1a';g.fillRect(0,0,512,96);g.fillStyle='#e8e8e8';g.font='700 42px sans-serif';g.textAlign='center';g.fillText(name,256,62)});for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(22,3.8),m);p.position.set(x,6,z+s*(d/2+.1));p.rotation.y=s<0?Math.PI:0;scene.add(p)}}
 else{const px=x-20,pz=z+20;box(.5,5,.5,lam(0x5a4632),px,2.5,pz);const top=new T.Mesh(new T.SphereGeometry(2,8,6),lam(0x3a4a3a));top.position.set(px,5.6,pz);scene.add(top)}}
 function station(x,z,color){box(7,.15,7,glow(color),x,.08,z);box(.4,5,.4,lam(0x444444),x+4,2.5,z);box(4,1.4,.2,glow(color),x+4,5.5,z);return{x,z}}
 const petrol=station(8,-90,0x2a5a8a),repair=station(-68,8,0x2a6a4a);
-// ===== DETAILED CAR - MATURE: Lower, Wider, No Spoiler Toy =====
 function makeCarDetailed(color){
 const g=new T.Group();const paint=carPaintMat(color);
 const s=new T.Shape();[[-2.3,.32],[2.3,.32],[2.32,.58],[2.05,.78],[.9,.88],[.35,.98],[-.75,.98],[-1.65,.88],[-2.32,.78],[-2.3,.32]].forEach(([z,y],i)=>i?s.lineTo(z,y):s.moveTo(z,y));
 const bodyGeo=new T.ExtrudeGeometry(s,{depth:1.88,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2,steps:1});
-const body=new T.Mesh(bodyGeo,paint);body.rotation.y=-Math.PI/2;body.position.x=.94;body.castShadow=true;g.add(body);
+const body=new T.Mesh(bodyGeo,paint);body.rotation.y=-Math.PI/2;body.position.x=.94;body.castShadow=!isSmallPhone;g.add(body);
 const cs=new T.Shape();[[-1.02,.96],[.42,.96],[.22,1.52],[-.52,1.55],[-1.02,1.22],[-1.02,.96]].forEach(([z,y],i)=>i?s.lineTo(z,y):s.moveTo(z,y));
 const cabGeo=new T.ExtrudeGeometry(cs,{depth:1.58,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:2});
 const cabin=new T.Mesh(cabGeo,glassMatPBR);cabin.rotation.y=-Math.PI/2;cabin.position.x=.79;g.add(cabin);
@@ -127,12 +173,10 @@ for(const x of[-.58,.58]){const tail=new T.Mesh(new T.BoxGeometry(.5,.10,.05),ne
 const br=new T.Mesh(new T.BoxGeometry(1.9,.15,.12),lam(0x1a1a1a));br.position.set(0,.34,-2.30);g.add(br);
 for(const x of[-1.02,1.02]){const mir=new T.Mesh(new T.BoxGeometry(.18,.10,.07),paint);mir.position.set(x,1.05,.42);g.add(mir)}
 scene.add(g);return g}
-// MATURE CAR COLORS: Black, Silver, Dark Grey, Dark Blue - No Pink/Yellow
 const me=makeCarDetailed(0x1a1a1a),cop=makeCarDetailed(0xd8d8d8);cop.visible=false;
 const lamp=box(1,.2,.4,glow(0x2a4a8a),0,1.7,-.4,cop);
 const man=new T.Group();box(.6,1.3,.35,lam(0x2a2a2a),0,.95,0,man);box(.4,.4,.4,lam(0x6b4a2a),0,1.85,0,man);scene.add(man);man.visible=false;
 const lanes=[];for(let r=-180;r<=180;r+=60)lanes.push(r);
-// MATURE TRAFFIC: Muted colors only
 const traffic=lanes.concat([-60,0,60]).map((r,i)=>{const c=makeCarDetailed([0x2a2a2a,0x8a8a8a,0x2a3a4a,0x5a5a5a,0x1a1a1a][i%5]);c.userData={road:r,axis:i%2,dir:i%2?1:-1,p:R(-220,220),v:R(9,15)};return c});
 const coins=Array.from({length:30},()=>{const o=new T.Mesh(new T.CylinderGeometry(.6,.6,.12,16),new T.MeshStandardMaterial({color:0x8a6a1a,metalness:0.8,roughness:0.4}));o.rotation.x=Math.PI/2;scene.add(o);place(o);return o});
 function place(o){const r=Math.round(R(-3,3))*60,p=R(-200,200);Math.random()<.5?o.position.set(r,1,p):o.position.set(p,1,r)}
@@ -141,10 +185,12 @@ me.position.set(S.x,0,S.z);
 function say(t){$('msg').textContent=t;$('msg').hidden=false;note=2}
 function toast(t){say(t)}
 const keys={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[alias[k]||k]=1;if(k==='escape')openMenu()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[alias[k]||k]=1;if(k==='escape')openMenu();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[alias[k]||k]=0});
-document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();keys[k]=1};const off=()=>keys[k]=0;b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);b.addEventListener('lostpointercapture',off)});
 addEventListener('contextmenu',e=>e.preventDefault());
+let lastTouch=0;document.addEventListener('touchstart',e=>{const now=Date.now();if(now-lastTouch<300)e.preventDefault();lastTouch=now},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 let ac,osc,gain;
 function audio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';gain=ac.createGain();gain.gain.value=0;const f=ac.createBiquadFilter();f.frequency.value=400;osc.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start()}catch(e){}}
 function openMenu(){paused=true;$('menu').hidden=false;$('play').textContent='Resume';if(gain)gain.gain.value=0;save()}
@@ -155,12 +201,36 @@ $('view').onclick=()=>view=(view+1)%3;
 $('horn').onclick=()=>{audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=340;g.gain.value=.05;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)};
 $('foot').onclick=()=>{if(!onFoot){if(Math.abs(speed)>2)return say('Stop the car first');onFoot=true;man.position.copy(me.position).x+=2.5}else{if(man.position.distanceTo(me.position)>5)return say('Walk back to your car');onFoot=false}man.visible=onFoot};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openMenu()});
-function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(composer)composer.setSize(innerWidth,innerHeight)}addEventListener('resize',size);size();
+// ===== LANDSCAPE PERFECT: Size + FOV + Orientation =====
+function size(){
+  const w=window.visualViewport?window.visualViewport.width:innerWidth;
+  const h=window.visualViewport?window.visualViewport.height:innerHeight;
+  ren.setSize(w,h,false);
+  const aspect=w/h, land=w>h;
+  cam.aspect=aspect;
+  // LANDSCAPE: Wide FOV so you see far road, PORTRAIT: Wider to see width
+  if(land){
+    if(h<=400) cam.fov=80; // Very short landscape - iPhone SE landscape, Fold
+    else if(h<=500) cam.fov=78; // Normal phone landscape
+    else cam.fov=72; // Tablet / Desktop landscape
+  } else {
+    cam.fov=aspect<0.8?72:66;
+  }
+  cam.updateProjectionMatrix();
+  if(composer)composer.setSize(w,h);
+  if($('deviceInfo'))$('deviceInfo').textContent=(isDesktop?'Desktop • WASD + Space':isTablet?'Tablet • Touch':isSmallPhone?'Small Phone • Optimized':'Phone • Touch')+' • '+(land?'Landscape':'Portrait')+' • '+Math.round(w)+'x'+Math.round(h);
+}
+addEventListener('resize',size);
+addEventListener('orientationchange',()=>{setTimeout(size,120);setTimeout(size,350)});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',size);
+size();
+let fpsSamples=[],lastFpsCheck=performance.now();
+function autoQuality(now){fpsSamples.push(now-lastFpsCheck);lastFpsCheck=now;if(fpsSamples.length>60){const avg=fpsSamples.reduce((a,b)=>a+b,0)/fpsSamples.length;fpsSamples=[];if(avg>28&&ren.getPixelRatio()>1){ren.setPixelRatio(Math.max(1,ren.getPixelRatio()-0.25));size()}}}
 const blocked=(x,z)=>Math.abs(x)>245||Math.abs(z)>245||walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d);
 const map=$('map').getContext('2d');
 function drawMap(f){map.clearRect(0,0,220,220);const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(110+(x-f.x),110+(z-f.z),r,0,7);map.fill()};map.fillStyle='#333';for(let r=-240;r<=240;r+=60){map.fillRect(110+r-f.x-2,0,4,220);map.fillRect(0,110+r-f.z-2,220,4)}coins.forEach(c=>dot(c.position.x,c.position.z,'#8a6a1a',3));dot(petrol.x,petrol.z,'#2a5a8a',6);dot(repair.x,repair.z,'#2a6a4a',6);if(chase)dot(cop.position.x,cop.position.z,'#8a1a1a',6);dot(f.x,f.z,'#fff',5)}
 let last=performance.now();
-function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.05);last=now;
+function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.05);last=now;autoQuality(now);
 let f=onFoot?man:me;
 if(!paused){clock+=dt;hit-=dt;note-=dt;if(note<0)$('msg').hidden=true;
 const gas=(keys.w?1:0),brake=(keys.s?1:0),turn=(keys.a?1:0)-(keys.d?1:0);
@@ -173,7 +243,12 @@ if(!onFoot&&Math.hypot(me.position.x-petrol.x,me.position.z-petrol.z)<7&&S.fuel<
 if(!onFoot&&Math.hypot(me.position.x-repair.x,me.position.z-repair.z)<7&&S.dmg>0&&S.coins>=100){S.dmg=0;S.coins-=100;say('Repaired -100');save()}
 if(gain){gain.gain.value=onFoot?0:.03;osc.frequency.value=45+Math.abs(speed)*3}
 $('spd').textContent=Math.round(Math.abs(speed)*3.6);$('stats').textContent='Cash '+S.coins+'  •  Fuel '+Math.round(S.fuel)+'%  •  Damage '+S.dmg+'%';drawMap(f.position)}
-f=onFoot?man:me;const back=[9,15,6][view],up=[4.2,9,2.6][view];cam.position.set(f.position.x-Math.sin(heading)*back,up,f.position.z-Math.cos(heading)*back);cam.lookAt(f.position.x,1.2,f.position.z);
+f=onFoot?man:me;
+const land2=innerWidth>innerHeight;
+const back=[9,15,6][view],up=[4.2,9,2.6][view];
+// LANDSCAPE: Camera slightly higher + further back so you see road ahead
+const backAdj=land2?back*1.15:back, upAdj=land2?up*1.1:up;
+cam.position.set(f.position.x-Math.sin(heading)*backAdj,upAdj,f.position.z-Math.cos(heading)*backAdj);cam.lookAt(f.position.x,1.2,f.position.z);
 if(composer){if(gradePass)gradePass.uniforms.time.value=clock;composer.render()}else ren.render(scene,cam)}
 requestAnimationFrame(tick);
 setGrade('mature');
