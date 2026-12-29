@@ -1,5 +1,4 @@
 // v25upgrade.js — More Features + Quality Upgrade on top of v19
-// Load AFTER v19fix.js + v19pwa.js
 (function(){
   console.log('[v25] Upgrade loading...');
   window.addEventListener('load', () => {
