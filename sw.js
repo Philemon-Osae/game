@@ -5,6 +5,7 @@ const FILES = [
   "manifest.json",
   "v19fix.js",
   "v19pwa.js",
+  "v25upgrade.js", 
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
