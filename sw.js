@@ -1,21 +1,5 @@
-const CACHE = 'phil-nitro-v40';
-const FILES = [
-  "./",
-  "index.html",
-  "manifest.json",
-  "icon-192.png",
-  "icon-512.png",
-  "icon-maskable-512.png",
-  "apple-touch-icon.png",
-  "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js",
-  "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"
-];
+const CACHE = 'phil-nitro-v41';
+const FILES = ["./","index.html","manifest.json","icon-192.png","icon-512.png","icon-maskable-512.png","apple-touch-icon.png","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async (c) => {
     await Promise.allSettled(FILES.map(f => c.add(f).catch(()=>{})));
