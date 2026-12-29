@@ -1,4 +1,4 @@
-const CACHE = 'phil-nitro-v33';
+const CACHE = 'phil-nitro-v34';
 const FILES = [
   "./",
   "index.html",
