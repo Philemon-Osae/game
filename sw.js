@@ -1,4 +1,4 @@
-const CACHE='phil-nitro-v44';
+const CACHE='phil-nitro-v48';
 const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(async c=>{
