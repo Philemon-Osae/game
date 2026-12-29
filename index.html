@@ -1,163 +1,129 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Nitro Street</title><meta name="theme-color" content="#050508"><link rel="manifest" href="./manifest.json">
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Nitro Street</title><meta name="theme-color" content="#1a0a2e">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Inter,system-ui,Arial;overflow:hidden}
-canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
-/* INTRO - PAYBACK III STYLE */
-#intro{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 40%,#1a0a2e,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-#intro h1{font-size:clamp(52px,11vw,120px);margin:0;letter-spacing:-3px;line-height:.85;text-align:center;background:linear-gradient(180deg,#fff,#ff2d55,#ff9500,#ffd700,#ff2d55);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:wave 1.8s linear infinite}
-@keyframes wave{0%{background-position:0% 0%}100%{background-position:0% 200%}}
-.spinner{width:38px;height:38px;border:4px solid #333;border-top:4px solid #ff2d55;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-/* MENU - GTA 6 NEON SUNSET */
-#menu{position:fixed;inset:0;z-index:100;background:linear-gradient(90deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.78) 45%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,#ff2d5530,#2a0a4e 60%,#0a0a2e);display:none;align-items:center;padding:0 4vw}
-.menu-wrap{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px}
-.left{width:310px;max-width:92vw}.right{flex:1;text-align:right}
-.left button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font-size:19px;font-weight:900;padding:9px 0;cursor:pointer}
-.left button:hover{color:#ff2d55}
-.right button{display:block;width:100%;text-align:right;background:none;border:0;color:#fff;font-size:clamp(32px,5.2vw,56px);font-weight:900;line-height:1.05;cursor:pointer;letter-spacing:-1.5px;text-shadow:0 6px 20px #000}
-.right button:hover{color:#ffd700;transform:scale(1.02)}
-.right small{display:block;font-size:13px;opacity:.7;font-weight:700;letter-spacing:.5px}
-.logo{font-size:clamp(44px,6vw,72px);line-height:.82;margin:0;text-shadow:0 10px 30px #000}.logo span{color:#ff2d55;font-style:italic}
-.sub{font-size:13px;opacity:.85;font-weight:700;margin:10px 0 14px;line-height:1.4}
-#playBig{width:100%;padding:17px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff2d55,#ff5e3a);color:#fff;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 12px 34px #ff2d5577}
-#playBig:active{transform:scale(.98)}
-#installBtn{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;background:#00c853;color:#000;font-weight:900;cursor:pointer;display:none}
-#welcome{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:210;background:#0a84ff;color:#fff;padding:12px 16px;border-radius:14px;font-weight:900;display:none;text-align:center;box-shadow:0 12px 30px #000}
-.coinfall{position:fixed;top:-20px;z-index:209;animation:fall 2s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-.field{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:rgba(10,10,15,.9);color:#fff;font-weight:800;margin-bottom:8px;outline:none}
-/* HUD - GTA STYLE */
-#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
-.top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
-.chip{background:rgba(0,0,0,.68);backdrop-filter:blur(8px);border:1px solid #ffffff22;padding:8px 12px;border-radius:99px;font-weight:900;font-size:13px}
-#minimap{position:absolute;top:56px;right:10px;width:116px;height:116px;border-radius:50%;overflow:hidden;border:2px solid #ffffff66;background:#0a0a0f;box-shadow:0 8px 24px #000}
-#speedo{position:absolute;bottom:110px;right:12px;background:rgba(0,0,0,.7);border:1px solid #ffffff22;border-radius:16px;padding:10px 14px;text-align:center}
-#speedo b{font-size:28px}#speedo span{font-size:11px;opacity:.7}
-.controls{position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-end}
-#joy{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid #ffffff44;position:relative;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#fff;left:32px;top:32px;box-shadow:0 6px 18px #000}
-.btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;pointer-events:auto;max-width:68%}
-.b{pointer-events:auto;border:0;border-radius:99px;padding:12px 13px;font-weight:900;color:#fff;background:rgba(0,0,0,.65);border:1px solid #ffffff44;font-size:13px;cursor:pointer}
-.b:active{background:#ff2d55;transform:scale(.92)}.b.red{background:#ff2d55}.b.gold{background:#ffb800;color:#000}.b.blue{background:#0a84ff}.b.green{background:#00c853}
-#bars{position:absolute;left:10px;bottom:132px;width:140px}.bar{height:9px;background:#ffffff22;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#00c853}
-#pause{position:fixed;inset:0;z-index:150;background:linear-gradient(90deg,rgba(0,0,0,.9),rgba(0,0,0,.4));display:none;align-items:center;justify-content:space-between;padding:0 6vw}
-#pause button{display:block;background:none;border:0;color:#fff;font-size:26px;font-weight:900;text-align:right;padding:8px 0;cursor:pointer}
-#pause button:hover{color:#ff2d55}
-#modal{position:fixed;inset:0;z-index:180;background:#000000cc;display:none;align-items:center;justify-content:center;padding:14px}
-#modalBox{background:#16161d;border-radius:18px;width:min(470px,96vw);padding:16px;max-height:90vh;overflow:auto}
-#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:190;background:#111;border:2px solid #ff2d55;padding:14px 18px;border-radius:16px;font-weight:900;display:none;text-align:center}
-#buster,#busted{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
-#buster{background:radial-gradient(circle,#ff3b30,#000 70%)}#busted{background:#000}
-#landscape{position:fixed;inset:0;z-index:400;background:#000;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
-@media (orientation:portrait) and (max-width:900px){#landscape{display:flex}}
-@media(max-width:640px){.menu-wrap{flex-direction:column;align-items:flex-start;overflow:auto;height:100%;padding:18px 0}.right{text-align:left}.right button{text-align:left}}
-</style></head>
-<body>
-<div id="intro"><div style="font-size:12px;letter-spacing:4px;font-weight:900;opacity:.7">PHIL JAZZY PRESENTS</div><h1>NITRO<br>STREET</h1><div style="font-weight:800;opacity:.8">GTA 6 x PAYBACK 3 • OSU, ACCRA</div><div class="spinner"></div><div style="font-size:11px;opacity:.5">Loading City... v82</div></div>
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0a2e;color:#fff;font:700 14px system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%}
+button{font:900 14px system-ui;color:#fff;border:1px solid #fff5;background:#000a;border-radius:40px;touch-action:none}
+.screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0008;text-align:center}
+.screen h1{margin:0;font-size:clamp(36px,13vmin,96px);line-height:.85;font-style:italic}h1 b{color:#ff2d55}
+.screen button{width:min(300px,70vw);padding:12px}.go{background:#ff2d55}
+[hidden]{display:none!important}
+#info{position:fixed;left:10px;top:10px;background:#000a;padding:8px 14px;border-radius:14px;pointer-events:none;z-index:4}
+#info b{font-size:26px}
+#map{position:fixed;right:10px;top:62px;width:110px;height:110px;border-radius:50%;background:#000c;border:2px solid #fff6;z-index:4}
+.row{position:fixed;display:flex;gap:10px;align-items:flex-end;z-index:4}
+.row button{width:68px;height:68px}
+#top{right:10px;top:10px}#top button{width:44px;height:44px}
+#msg{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000c;padding:8px 18px;border-radius:30px;white-space:nowrap;pointer-events:none;z-index:6}
+</style></head><body>
 <canvas id="game"></canvas>
-<div id="welcome">ℹ️ WELCOME BACK!<br>Have 500 coins on the house! 🪙<br><small>Come back tomorrow for coins!</small></div>
-
-<div id="menu"><div class="menu-wrap">
-<div class="left">
-<h1 class="logo">NITRO<br><span>STREET</span></h1>
-<p class="sub">GTA 6 Story + Payback Chaos.<br>Drive. Walk. Fight. Rob Mall. Escape Police. Become King of Osu 👑</p>
-<input id="pName" class="field" placeholder="Your Name — e.g. Kwame" value="Player">
-<select id="charSel" class="field"><option>👦 Kwame — Driver (GTA Jason style)</option><option>👩 Ama — Racer (GTA Lucia style)</option><option>🧑 Kofi — Fighter</option></select>
-<select id="carSel" class="field"><option>🚗 Trotro — Free</option><option>🏎️ BMW M4 — 5000</option><option>🚙 Range Rover — 9000</option><option>🚓 Police Interceptor — 7000</option></select>
-<button id="playBig">▶ PLAY NOW</button>
-<button id="installBtn">📲 INSTALL NITRO STREET — Real App</button>
-<div style="margin-top:10px;display:flex;gap:6px"><button data-left="custom" style="flex:1;padding:11px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-weight:800;cursor:pointer">👤 Customise</button><button data-left="help" style="flex:1;padding:11px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-weight:800;cursor:pointer">❓ Help</button><button data-left="mute" style="flex:1;padding:11px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-weight:800;cursor:pointer" id="muteBtn">🔊 Sound</button></div>
-<div style="font-size:11px;opacity:.6;margin-top:10px">Built by <b>Phil Jazzy</b> • Help: <b>020 683 4470</b> • v82 REAL • Landscape Only • Chrome / Safari</div>
-</div>
-<div class="right">
-<button data-mode="campaign">CAMPAIGN<small>Kwame & Ama Story • Chapter 1/20 • 0%</small></button>
-<button data-mode="multi">MULTIPLAYER<small>Ready • OSU-001 • 12 Online • Voice ON</small></button>
-<button data-mode="challenges">CHALLENGES<small>HOURLY 0:00 • DAILY • WEEKLY • Leaderboard</small></button>
-<button data-mode="custom">CUSTOM<small>Free Roam • Create Your Race • AI Race Creator</small></button>
-<div style="font-size:12px;opacity:.7;margin-top:12px">⏸️ ESC / Pause = Map Menu • 📲 Install for real app icon</div>
-</div></div></div>
-
-<div id="hud"><div class="top"><div class="chip">🏁 <span id="nameTxt">PLAYER</span> • ⭐<span id="stars">0</span> <span id="wantedTxt" style="color:#ff3b30"></span></div><div class="chip">🪙 <span id="coins" style="color:#ffd700">2500</span> • 💵 <span id="cash">1200</span> • <span id="pauseBtn" style="cursor:pointer;pointer-events:auto">⏸️ Pause</span></div></div>
-<div id="minimap"><canvas id="mini" width="116" height="116"></canvas></div>
-<div id="speedo"><b id="speedTxt">0</b><br><span>KM/H • OSU</span></div>
-<div id="bars"><div style="font-size:10px;font-weight:900">⛽ FUEL</div><div class="bar"><i id="fuelFill"></i></div><div style="font-size:10px;font-weight:900;margin-top:6px">🔧 DAMAGE</div><div class="bar"><i id="dmgFill" style="background:#ff3b30"></i></div><div style="font-size:10px;font-weight:900;margin-top:6px">⚡ STAMINA</div><div class="bar"><i id="stamFill" style="background:#00b0ff"></i></div></div>
-<div class="controls"><div id="joy"><div id="knob"></div></div><div class="btns">
-<button class="b" data-act="enter">🚗 Enter</button><button class="b red" data-act="punch">🥊 Punch</button><button class="b" data-act="shoot">🔫 Shoot</button><button class="b gold" data-act="driveby">💨 Drive-By</button><button class="b blue" data-act="map">🗺️ Map</button><button class="b" data-act="photo">📸 Photo</button><button class="b green" data-act="horn">📯 Horn</button><button class="b" data-act="save">💾 Save</button></div></div></div>
-
-<div id="pause"><div><h2 style="font-size:clamp(28px,5vw,48px);line-height:1.1;margin:0">🗺️ OSU MAP<br><span style="font-size:14px;opacity:.7">You dey Osu • Labadi → East • Kumasi → North • Tema → South</span></h2><p style="opacity:.85">Melcom • Palace Mall (Rob am) • Police Station • Action Chapel • ICGC • Petrol • Repair<br>🎵 Menu = Chill • Game = Hard Drill</p></div><div><button data-pause="resume">RESUME</button><button data-pause="photo">PHOTO</button><button data-pause="help">HELP</button><button data-pause="quit">END</button></div></div>
-<div id="modal"><div id="modalBox"><button class="b" onclick="closeModal()">✖ Close</button><div id="modalContent"></div></div></div>
-<div id="toast"></div>
-<div id="buster"><h2 style="font-size:clamp(46px,12vw,96px);margin:0">💥 EXPLODED!</h2><p style="font-weight:900">Car don roasted! Run comot fast!</p><button class="b red" onclick="hideBoom()">🏃 RUN</button></div>
-<div id="busted"><h2 style="font-size:clamp(46px,12vw,96px);margin:0">🚨 BUSTED!</h2><p style="font-weight:900">Police catch you! Pay 500 coins fine.</p><button class="b red" onclick="hideBusted()">Continue</button></div>
-<div id="landscape"><h2>📱 Rotate Your Phone</h2><p>Turn sideways — Landscape Only</p><div style="font-size:60px">🔄</div></div>
-
+<div id="info"><b id="spd">0</b> km/h<br><span id="stats"></span></div>
+<canvas id="map" width="220" height="220"></canvas>
+<div id="msg" hidden></div>
+<div class="row" id="top"><button id="foot">🚶</button><button id="view">🎥</button><button id="horn">📯</button><button id="pause">II</button></div>
+<div class="row" style="left:14px;bottom:14px"><button data-k="a">◀</button><button data-k="d">▶</button></div>
+<div class="row" style="right:14px;bottom:14px"><button data-k=" ">NITRO</button><button data-k="s">BRAKE</button><button data-k="w">GAS</button></div>
+<div class="screen" id="menu"><h1>NITRO<br><b>STREET</b></h1><div>Accra • by Phil Jazzy • v84 FIXED</div>
+<button class="go" id="play">PLAY</button><button id="reset">New game</button>
+<div>Collect coins. Avoid traffic. Crash into a car and the police chase you.</div><div style="font-size:12px;opacity:.6">Works portrait + landscape • No rotate block</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let S={coins:2500,cash:1200,wanted:0,fuel:100,dmg:0,stam:100,onFoot:false,keys:{},joy:{x:0,y:0},heading:0,speed:0,car:null,player:null,muted:false};
-const $=id=>document.getElementById(id);
-function toast(t){let e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
-function closeModal(){$('modal').style.display='none'}
-function openModal(h){$('modalContent').innerHTML=h;$('modal').style.display='flex'}
-function upd(){$('coins').textContent=S.coins;$('cash').textContent=S.cash;$('wantedTxt').textContent=S.wanted?`• WANTED ${S.wanted}`:'';$('fuelFill').style.width=S.fuel+'%';$('dmgFill').style.width=S.dmg+'%';$('stamFill').style.width=S.stam+'%';$('speedTxt').textContent=Math.abs(Math.round(S.speed*3.6))}
-window.addEventListener('load',()=>{setTimeout(()=>{$('intro').style.display='none';$('menu').style.display='flex';$('welcome').style.display='block';for(let i=0;i<14;i++){let c=document.createElement('div');c.className='coinfall';c.textContent='🪙';c.style.left=(Math.random()*100)+'vw';c.style.fontSize=(14+Math.random()*20)+'px';document.body.appendChild(c);setTimeout(()=>c.remove(),2100)}S.coins+=500;upd();setTimeout(()=>$('welcome').style.display='none',4200)},1900)});
-let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='block'});
-$('installBtn').onclick=async()=>{if(deferred){deferred.prompt();let r=await deferred.userChoice;toast(r.outcome==='accepted'?'✅ Installing... Check Desktop':'Install cancelled');deferred=null}else toast('Desktop: ⋮ → Install Nitro Street | iPhone: Share → Add to Home Screen')};
-function doAct(a){
- if(a==='enter'){S.onFoot=!S.onFoot;if(S.player&&S.car){S.player.visible=S.onFoot;S.car.visible=!S.onFoot;if(S.onFoot)S.player.position.copy(S.car.position).add(new THREE.Vector3(2,0,0));else S.car.position.copy(S.player.position)}toast(S.onFoot?'🚶 Walking':'🚗 Driving')}
- if(a==='punch'){toast('🥊 POW!');S.wanted=Math.min(5,S.wanted+1);upd()}
- if(a==='shoot'){toast('🔫 BANG!');S.wanted=Math.min(5,S.wanted+1);upd()}
- if(a==='driveby'){toast('🚗💨 DRIVE-BY!');S.wanted=Math.min(5,S.wanted+2);upd()}
- if(a==='horn'){toast('📯 BEEP BEEP!')}
- if(a==='map'){$('pause').style.display='flex'}
- if(a==='photo'){let l=document.createElement('a');l.download='nitro-street.png';l.href=renderer.domElement.toDataURL();l.click();toast('📸 Photo Saved!')}
- if(a==='save'){localStorage.setItem('nitro82',JSON.stringify(S));toast('💾 Saved!')}
-}
-document.querySelectorAll('[data-act]').forEach(b=>{let f=()=>doAct(b.dataset.act);b.addEventListener('click',f);b.addEventListener('touchstart',e=>{e.preventDefault();f()},{passive:false})});
-$('pauseBtn').onclick=()=>{$('pause').style.display='flex'};
-document.querySelectorAll('[data-pause]').forEach(b=>{b.onclick=()=>{let v=b.dataset.pause;if(v==='resume')$('pause').style.display='none';if(v==='photo'){$('pause').style.display='none';doAct('photo')}if(v==='help')openModal('<h2>❓ HELP</h2><p>Phil Jazzy • 020 683 4470<br>Joystick = Move • WASD = PC • ESC = Pause<br>Install: Tap green INSTALL</p>');if(v==='quit'){$('pause').style.display='none';$('hud').style.display='none';$('menu').style.display='flex'}}});
-$('playBig').onclick=()=>{$('menu').style.display='none';$('hud').style.display='flex';$('nameTxt').textContent=$('pName').value||'Player';toast('🔥 Welcome '+($('pName').value||'Player')+'! GTA x Payback!');if(deferred)toast('📲 Tap INSTALL for real app!')};
-document.querySelectorAll('[data-mode]').forEach(b=>{b.onclick=()=>{let m=b.dataset.mode;if(m==='campaign')openModal('<h2>📖 CAMPAIGN — Kwame & Ama</h2><p><b>Chapter 1: Boy From Osu</b><br>Your trotro spoil. Police chase you. Your mama say become King.<br>Switch Kwame / Ama like GTA 6.</p><button class="b red" onclick="closeModal();document.getElementById(\'playBig\').click()">▶ Start Chapter 1</button>');if(m==='multi')openModal('<h2>🌐 MULTIPLAYER</h2><p>Room OSU-001 • 12 Online • Voice ON • Pursuit 5v5 Cops vs Racers</p><button class="b green" onclick="closeModal();toast(\'🌐 Joined OSU-001\')">Join Room</button>');if(m==='challenges')openModal('<h2>🏆 CHALLENGES</h2><p>HOURLY: Pursuit • DAILY: Drift King • WEEKLY: King of Osu</p><p>Leaderboard:<br>1. Kwame — 0:40.83<br>2. Ama — 0:48.12<br>3. Kofi — 1:17.44</p>');if(m==='custom')openModal('<h2>🛠️ CUSTOM</h2><p>Free Roam • AI Race Creator • Create Your Race • Customs Shop</p><button class="b gold" onclick="closeModal();toast(\'🏁 AI Race Created!\')">Create AI Race</button>')}});
-document.querySelectorAll('[data-left]').forEach(b=>{b.onclick=()=>{if(b.dataset.left==='custom')openModal('<h2>👤 CUSTOMISE — Payback Style</h2><p><b>BODY / HEAD / CLOTHING / WEAPONS / RANDOMISE</b></p><p>GENDER: Male / Female<br>SKIN: <input type="range" min="0" max="100" value="50"><br>AGE: <input type="range" min="0" max="100" value="30"><br>HAIR / CLOTHES / WEAPON — Choose for shop</p><button class="b gold" onclick="closeModal();toast(\'✅ Character Saved!\')">Save Character</button>');if(b.dataset.left==='help')openModal('<h2>❓ HELP</h2><p>Phil Jazzy • 020 683 4470 • v82<br>Buttons no work? Clear cache, open ?v=82, turn phone sideways.</p>');if(b.dataset.left==='mute'){S.muted=!S.muted;$('muteBtn').textContent=S.muted?'🔇 Muted':'🔊 Sound'}}});
-function hideBoom(){$('buster').style.display='none';S.onFoot=true;if(S.player&&S.car){S.player.visible=true;S.car.visible=false;S.player.position.copy(S.car.position).add(new THREE.Vector3(3,0,0))}toast('🏃 You run comot! Go Repair Shop')}
-function hideBusted(){$('busted').style.display='none';S.wanted=0;S.coins=Math.max(0,S.coins-500);if(S.car){S.car.position.set(-40,0,-120)}upd();toast('🚔 You come out from Police Station')}
-// REAL 3D - GTA SUNSET + REAL BUILDINGS WITH WINDOWS
-let scene,renderer,camera;try{
-scene=new THREE.Scene();scene.background=new THREE.Color(0x2a0a4e);scene.fog=new THREE.Fog(0x2a0a4e,90,260);
-camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,600);renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
-scene.add(new THREE.HemisphereLight(0xffd9a0,0x1a1a2e,1.2));let sun=new THREE.DirectionalLight(0xff9500,1.2);sun.position.set(60,90,40);sun.castShadow=true;scene.add(sun);
-let g=new THREE.Mesh(new THREE.PlaneGeometry(700,700),new THREE.MeshLambertMaterial({color:0x1a1a1a}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
-function building(x,z,w,h,d,c,label,winColor=0xffd700){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,h/2,z);m.castShadow=true;scene.add(m);
-for(let wy=3;wy<h;wy+=3){for(let wx=-w/2+2;wx<w/2-1;wx+=3){let win=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.4),new THREE.MeshBasicMaterial({color:Math.random()>0.5?winColor:0x111111}));win.position.set(x+wx,wy,z+d/2+0.05);scene.add(win)}}
-if(label){let cv=document.createElement('canvas');cv.width=512;cv.height=96;let gg=cv.getContext('2d');gg.fillStyle='#000';gg.fillRect(0,0,512,96);gg.fillStyle='#ffd700';gg.font='bold 36px Arial';gg.textAlign='center';gg.fillText(label,256,60);let t=new THREE.CanvasTexture(cv);let s=new THREE.Mesh(new THREE.PlaneGeometry(w*.92,3.6),new THREE.MeshBasicMaterial({map:t}));s.position.set(x,h+2.2,z);scene.add(s)}return m}
-function sign(x,z,text,bg='#0a7a00'){let cv=document.createElement('canvas');cv.width=512;cv.height=128;let gg=cv.getContext('2d');gg.fillStyle=bg;gg.fillRect(0,0,512,128);gg.fillStyle='#fff';gg.font='bold 38px Arial';gg.textAlign='center';gg.fillText(text,256,80);let t=new THREE.CanvasTexture(cv);let m=new THREE.Mesh(new THREE.PlaneGeometry(15,3.8),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,6,z);scene.add(m);return m}
-building(30,-50,18,24,18,0xe8e8e8,'ACTION CHAPEL ⛪');building(-60,80,20,18,18,0xffffff,'ICGC TEMPLE ⛪',0x00b0ff);
-building(80,20,22,11,20,0xff3b30,'MELCOM - OSU 🛍️');building(-100,-100,28,15,24,0x00b0ff,'PALACE MALL 🛒',0x00e5ff);building(120,120,24,13,20,0xff9500,'ACCRA BREWERY 🏭');building(-40,-140,20,11,18,0x0a84ff,'POLICE STATION 🚔',0xffffff);building(-20,120,18,22,16,0x8e24aa,'COCA-COLA 🏭');building(100,-80,16,19,16,0x00c853,'SHOPRITE 🏪');building(0,-120,14,9,14,0x999999,'PETROL ⛽');building(-80,-20,16,9,16,0x555555,'REPAIR 🔧');
-sign(0,210,'KUMASI ROAD →');sign(0,-210,'← TEMA MOTORWAY');sign(160,0,'LABADI BEACH →');sign(-160,0,'← OSU CASTLE');
-// Roads
-for(let i=-300;i<=300;i+=20){let r=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.1,600),new THREE.MeshBasicMaterial({color:0xffffff}));r.position.set(i,0.06,0);scene.add(r)}
-for(let i=-300;i<=300;i+=20){let r=new THREE.Mesh(new THREE.BoxGeometry(600,0.1,1.2),new THREE.MeshBasicMaterial({color:0xffffff}));r.position.set(0,0.06,i);scene.add(r)}
-// Palm trees - GTA vibe
-for(let i=0;i<80;i++){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,5,6),new THREE.MeshLambertMaterial({color:0x8B4513}));let x=(Math.random()-.5)*500,z=(Math.random()-.5)*500;trunk.position.set(x,2.5,z);scene.add(trunk);let top=new THREE.Mesh(new THREE.SphereGeometry(2,8,8),new THREE.MeshLambertMaterial({color:0x00a651}));top.position.set(x,5.5,z);scene.add(top)}
-function car(color){let gr=new THREE.Group();let b=new THREE.Mesh(new THREE.BoxGeometry(2.2,.9,4.4),new THREE.MeshLambertMaterial({color}));b.position.y=.75;b.castShadow=true;gr.add(b);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.7,.7,2),new THREE.MeshLambertMaterial({color:0x0a0a0a}));cab.position.y=1.45;gr.add(cab);let wg=new THREE.MeshLambertMaterial({color:0x111});[[-1.05,1.45],[1.05,1.45],[-1.05,-1.45],[1.05,-1.45]].forEach(p=>{let w=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.32,12),wg);w.rotation.z=Math.PI/2;w.position.set(p[0],.46,p[1]);gr.add(w)});let light=new THREE.Mesh(new THREE.BoxGeometry(1.8,.25,.1),new THREE.MeshBasicMaterial({color:0xfff700}));light.position.set(0,.8,2.22);gr.add(light);scene.add(gr);return gr}
-S.car=car(0xff2d55);S.car.position.set(0,0,12);
-S.player=new THREE.Group();let pb=new THREE.Mesh(new THREE.BoxGeometry(.85,1.8,.5),new THREE.MeshLambertMaterial({color:0x00b0ff}));pb.position.y=.9;S.player.add(pb);let ph=new THREE.Mesh(new THREE.SphereGeometry(.36,10,10),new THREE.MeshLambertMaterial({color:0x8d5524}));ph.position.y=2.15;S.player.add(ph);S.player.position.set(2,0,12);S.player.visible=false;scene.add(S.player);
-let npcs=[];for(let i=0;i<20;i++){let n=new THREE.Group();let nb=new THREE.Mesh(new THREE.BoxGeometry(.7,1.6,.4),new THREE.MeshLambertMaterial({color:Math.random()*0xffffff}));nb.position.y=.8;n.add(nb);n.position.set((Math.random()-.5)*260,0,(Math.random()-.5)*260);scene.add(n);npcs.push(n)}
-let clock=new THREE.Clock(),mini=$('mini').getContext('2d');
-function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.05);let f=(S.keys['w']?1:0)-(S.keys['s']?1:0)-S.joy.y;let t=(S.keys['a']?1:0)-(S.keys['d']?1:0)+S.joy.x;
-if(S.onFoot){S.player.position.x+=Math.sin(S.heading)*f*5.5*dt;S.player.position.z+=Math.cos(S.heading)*f*5.5*dt;S.heading+=t*2.2*dt;S.player.rotation.y=S.heading;if(S.stam<100)S.stam+=dt*4}else{S.speed+=f*24*dt;S.speed*=.985;if(Math.abs(S.speed)>.5)S.heading+=t*1.3*dt*Math.sign(S.speed);S.car.position.x+=Math.sin(S.heading)*S.speed*dt;S.car.position.z+=Math.cos(S.heading)*S.speed*dt;S.car.rotation.y=S.heading;if(S.speed>2){S.fuel=Math.max(0,S.fuel-dt*.45);if(S.fuel<=0){S.speed*=.96;if(Math.random()<0.008)toast('⛽ No fuel! Go Petrol Station')}}if(Math.abs(S.speed)>13&&Math.random()<0.08){S.dmg=Math.min(100,S.dmg+1);if(S.dmg>=92){$('buster').style.display='flex';S.dmg=100}}}
-[S.car,S.player].forEach(o=>{o.position.x=Math.max(-290,Math.min(290,o.position.x));o.position.z=Math.max(-290,Math.min(290,o.position.z))});
-let tgt=S.onFoot?S.player:S.car;let dp=Math.hypot(tgt.position.x-0,tgt.position.z+120);if(dp<13&&S.fuel<100&&S.coins>=50){S.fuel=100;S.coins-=50;toast('⛽ Fuel Full! -50')}
-let dr=Math.hypot(tgt.position.x+80,tgt.position.z+20);if(dr<13&&S.dmg>0&&S.coins>=100){S.dmg=0;toast('🔧 Repaired!')}
-npcs.forEach((n,i)=>{n.position.x+=Math.sin(Date.now()*0.0003+i)*0.02;n.position.z+=Math.cos(Date.now()*0.0003+i)*0.02});
-if(S.wanted>=5&&Math.random()<0.002){$('busted').style.display='flex'}
-let foc=S.onFoot?S.player:S.car;camera.position.set(foc.position.x-Math.sin(S.heading)*9.5,4.8,foc.position.z-Math.cos(S.heading)*9.5);camera.lookAt(foc.position);
-mini.fillStyle='#0a0a0f';mini.fillRect(0,0,116,116);mini.fillStyle='#ff2d55';mini.beginPath();mini.arc(58+foc.position.x*.18,58+foc.position.z*.18,4,0,7);mini.fill();upd();renderer.render(scene,camera)}loop();
-}catch(e){console.log(e)}
-let joy=$('joy'),knob=$('knob');function jm(e){let r=joy.getBoundingClientRect();let t=e.touches?e.touches[0]:e;let dx=(t.clientX-(r.left+r.width/2))/55,dy=(t.clientY-(r.top+r.height/2))/55;let l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}S.joy={x:dx,y:dy};knob.style.left=(32+dx*26)+'px';knob.style.top=(32+dy*26)+'px'}
-joy.addEventListener('touchstart',jm);joy.addEventListener('touchmove',e=>{e.preventDefault();jm(e)},{passive:false});joy.addEventListener('touchend',()=>{S.joy={x:0,y:0};knob.style.left='32px';knob.style.top='32px'});
-addEventListener('keydown',e=>{S.keys[e.key.toLowerCase()]=true;if(e.key==='Escape'){$('pause').style.display=$('pause').style.display==='flex'?'none':'flex'}});addEventListener('keyup',e=>S.keys[e.key.toLowerCase()]=false);
-addEventListener('resize',()=>{if(camera){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+const $=id=>document.getElementById(id),T=window.THREE,R=(a,b)=>a+Math.random()*(b-a);
+if(!T){$('menu').textContent='Could not load. Check your internet and reload.';throw new Error('three.js missing')}
+let S={coins:500,fuel:100,dmg:0,x:0,z:20};
+try{Object.assign(S,JSON.parse(localStorage.getItem('nitroSave')))}catch(e){}
+const save=()=>{try{localStorage.setItem('nitroSave',JSON.stringify(S))}catch(e){}};
+const ren=new T.WebGLRenderer({canvas:$('game'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const scene=new T.Scene();scene.background=new T.Color(0x4a2460);scene.fog=new T.Fog(0x4a2460,80,230);
+const cam=new T.PerspectiveCamera(62,1,.1,400);
+scene.add(new T.HemisphereLight(0xffd9b0,0x302040,1.1));
+const sun=new T.DirectionalLight(0xff9540,.8);sun.position.set(50,60,30);scene.add(sun);
+const lam=c=>new T.MeshLambertMaterial({color:c}),glow=c=>new T.MeshBasicMaterial({color:c});
+function box(w,h,d,m,x,y,z,p){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return new T.CanvasTexture(c)}
+box(520,.1,520,lam(0x2e2e36),0,-.06,0);
+const line=glow(0xffd23e);
+for(let r=-240;r<=240;r+=60){for(let p=-234;p<240;p+=12){if(Math.abs(p%60)<8||Math.abs(p%60)>52)continue;box(.3,.02,5,line,r,.01,p);box(5,.02,.3,line,p,.01,r)}}
+const walls=[],fronts=[0xd9b99b,0x8fb3c9,0xc98f8f,0x9fc99a,0xcabb78].map(c=>{const t=tex(128,128,g=>{g.fillStyle='#'+c.toString(16);g.fillRect(0,0,128,128);for(let y=10;y<118;y+=24)for(let x=10;x<118;x+=24){g.fillStyle=Math.random()<.4?'#ffd97a':'#232838';g.fillRect(x,y,14,14)}});return new T.MeshLambertMaterial({map:t})});
+const NAMES={'-1,-1':'PALACE MALL','0,-1':'MELCOM OSU','-1,0':'POLICE STATION','0,0':'ACTION CHAPEL','1,0':'SHOPRITE'};
+for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){const x=i*60+30,z=j*60+30,name=NAMES[i+','+j];
+box(46,.25,46,lam(0x77706a),x,.05,z);
+const w=name?30:R(20,36),d=name?30:R(20,36),h=name?16:R(9,28);
+box(w,h,d,fronts[(i*3+j+20)%5],x,h/2,z);walls.push([x,z,w/2+1.4,d/2+1.4]);
+if(name){const m=glow(0xffffff);m.map=tex(512,96,g=>{g.fillStyle='#111';g.fillRect(0,0,512,96);g.fillStyle='#ffd23e';g.font='bold 52px sans-serif';g.textAlign='center';g.fillText(name,256,66)});for(const s of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(24,4.5),m);p.position.set(x,6,z+s*(d/2+.1));p.rotation.y=s<0?Math.PI:0;scene.add(p)}}
+else{const px=x-20,pz=z+20;box(.5,5,.5,lam(0x8b5a2b),px,2.5,pz);const top=new T.Mesh(new T.SphereGeometry(2,8,6),lam(0x1f9d55));top.position.set(px,5.6,pz);scene.add(top)}}
+function station(x,z,color,text){box(7,.15,7,glow(color),x,.08,z);box(.4,5,.4,lam(0x444444),x+4,2.5,z);const s=box(4,1.4,.2,glow(color),x+4,5.5,z);return{x,z}}
+const petrol=station(8,-90,0x1e90ff),repair=station(-68,8,0x00e676);
+function makeCar(color){const g=new T.Group(),paint=new T.MeshPhongMaterial({color,shininess:90});
+const s=new T.Shape();[[-2.2,.4],[2.2,.4],[2.25,.85],[1,1],[.2,1.5],[-1,1.5],[-1.6,1.05],[-2.2,.95]].forEach(([z,y],i)=>i?s.lineTo(z,y):s.moveTo(z,y));
+const b=new T.Mesh(new T.ExtrudeGeometry(s,{depth:1.8,bevelThickness:.1,bevelSize:.08,bevelSegments:2}),paint);b.rotation.y=-Math.PI/2;b.position.x=.9;g.add(b);
+for(const x of[-1.04,1.04])box(.04,.34,1.5,lam(0x10202c),x,1.2,-.35,g);
+for(const x of[-1,1])for(const z of[-1.4,1.4]){const w=new T.Mesh(new T.CylinderGeometry(.45,.45,.35,16),lam(0x0b0b0b));w.rotation.z=Math.PI/2;w.position.set(x,.45,z);g.add(w)}
+for(const x of[-.6,.6]){box(.45,.16,.06,glow(0xfff6c0),x,.75,2.34,g);box(.45,.16,.06,glow(0xff2030),x,.75,-2.3,g)}
+scene.add(g);return g}
+const me=makeCar(0xff2d55),cop=makeCar(0xf4f4f4);cop.visible=false;
+const lamp=box(1,.2,.4,glow(0x2060ff),0,1.7,-.4,cop);
+const man=new T.Group();box(.6,1.3,.35,lam(0x0a84ff),0,.95,0,man);box(.4,.4,.4,lam(0x8d5524),0,1.85,0,man);scene.add(man);man.visible=false;
+const lanes=[];for(let r=-180;r<=180;r+=60)lanes.push(r);
+const traffic=lanes.concat([-60,0,60]).map((r,i)=>{const c=makeCar([0xf2c200,0x1565ff,0x00a86b,0x888888][i%4]);c.userData={road:r,axis:i%2,dir:i%2?1:-1,p:R(-220,220),v:R(9,15)};return c});
+const coins=Array.from({length:30},()=>{const o=new T.Mesh(new T.CylinderGeometry(.7,.7,.15,18),glow(0xffc400));o.rotation.x=Math.PI/2;scene.add(o);place(o);return o});
+function place(o){const r=Math.round(R(-3,3))*60,p=R(-200,200);Math.random()<.5?o.position.set(r,1,p):o.position.set(p,1,r)}
+let paused=true,heading=0,speed=0,nitro=1,onFoot=false,chase=false,hit=0,view=0,note=0,clock=0;
+me.position.set(S.x,0,S.z);
+function say(t){$('msg').textContent=t;$('msg').hidden=false;note=2}
+const keys={},alias={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[alias[k]||k]=1;if(k==='escape')openMenu()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[alias[k]||k]=0});
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=1};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=0});
+addEventListener('contextmenu',e=>e.preventDefault());
+let ac,osc,gain;
+function audio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';gain=ac.createGain();gain.gain.value=0;const f=ac.createBiquadFilter();f.frequency.value=400;osc.connect(f);f.connect(gain);gain.connect(ac.destination);osc.start()}catch(e){}}
+function openMenu(){paused=true;$('menu').hidden=false;$('play').textContent='RESUME';if(gain)gain.gain.value=0;save()}
+$('pause').onclick=openMenu;
+// FIXED PLAY - No fullscreen, no orientation lock
+$('play').onclick=()=>{$('menu').hidden=true;paused=false;audio()};
+$('reset').onclick=()=>{try{localStorage.removeItem('nitroSave')}catch(e){}location.reload()};
+$('view').onclick=()=>view=(view+1)%3;
+$('horn').onclick=()=>{audio();if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=392;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35)};
+$('foot').onclick=()=>{if(!onFoot){if(Math.abs(speed)>2)return say('Stop the car first');onFoot=true;man.position.copy(me.position).x+=2.5}else{if(man.position.distanceTo(me.position)>5)return say('Walk back to your car');onFoot=false}man.visible=onFoot};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)openMenu()});
+function size(){ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+const blocked=(x,z)=>Math.abs(x)>245||Math.abs(z)>245||walls.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d);
+const map=$('map').getContext('2d');
+function drawMap(f){map.clearRect(0,0,220,220);const dot=(x,z,c,r)=>{map.fillStyle=c;map.beginPath();map.arc(110+(x-f.x),110+(z-f.z),r,0,7);map.fill()};
+map.fillStyle='#555';for(let r=-240;r<=240;r+=60){map.fillRect(110+r-f.x-3,0,6,220);map.fillRect(0,110+r-f.z-3,220,6)}
+coins.forEach(c=>dot(c.position.x,c.position.z,'#ffc400',3));dot(petrol.x,petrol.z,'#1e90ff',7);dot(repair.x,repair.z,'#00e676',7);if(chase)dot(cop.position.x,cop.position.z,'#f33',7);dot(f.x,f.z,'#fff',6)}
+let last=performance.now();
+function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.05);last=now;
+let f=onFoot?man:me;
+if(!paused){clock+=dt;hit-=dt;note-=dt;if(note<0)$('msg').hidden=true;
+const gas=(keys.w?1:0),brake=(keys.s?1:0),turn=(keys.a?1:0)-(keys.d?1:0);
+if(onFoot){heading+=turn*2.4*dt;const v=(gas-brake)*6*dt,x=man.position.x+Math.sin(heading)*v,z=man.position.z+Math.cos(heading)*v;if(!blocked(x,z))man.position.set(x,0,z);man.rotation.y=heading}
+else{const boost=keys[' ']&&nitro>0&&S.fuel>0;nitro=Math.max(0,Math.min(1,nitro+(boost?-.4:.1)*dt));
+const top=S.fuel<=0?4:S.dmg>=100?8:boost?52:36;
+if(gas||boost)speed+=(boost?26:15)*dt;if(brake)speed-=(speed>0?32:8)*dt;if(!gas&&!brake)speed-=speed*.6*dt;
+if(speed>top)speed-=(speed-top)*2*dt;speed=Math.max(-9,speed);
+heading+=turn*dt*1.9*Math.min(1,Math.abs(speed)/10)*(speed<0?-1:1);
+const x=me.position.x+Math.sin(heading)*speed*dt,z=me.position.z+Math.cos(heading)*speed*dt;
+if(blocked(x,z)){if(Math.abs(speed)>8){S.dmg=Math.min(100,S.dmg+10);say(S.dmg<100?'CRASH!':'Car damaged! Find the green repair spot');if(navigator.vibrate)navigator.vibrate(120)}speed*=-.25}else me.position.set(x,0,z);
+me.rotation.y=heading;S.fuel=Math.max(0,S.fuel-Math.abs(speed)*dt*.02);S.x=me.position.x;S.z=me.position.z}
+for(const c of traffic){const u=c.userData;u.p+=u.v*u.dir*dt;if(Math.abs(u.p)>240)u.dir=-Math.sign(u.p);const side=u.dir*3;
+if(u.axis){c.position.set(u.road-side,0,u.p);c.rotation.y=u.dir>0?0:Math.PI}else{c.position.set(u.p,0,u.road+side);c.rotation.y=u.dir*Math.PI/2}
+if(hit<0&&c.position.distanceTo(me.position)<3.2){hit=1.5;speed*=-.3;S.dmg=Math.min(100,S.dmg+12);say('CRASH! Police are coming');if(!chase){chase=true;cop.position.set(me.position.x-Math.sin(heading)*30,0,me.position.z-Math.cos(heading)*30);cop.visible=true}}}
+for(const c of coins){c.rotation.z+=dt*3;if(Math.hypot(c.position.x-f.position.x,c.position.z-f.position.z)<2.6){S.coins+=25;say('+25 coins');place(c);save()}}
+if(chase){const d=f.position.clone().sub(cop.position),dist=d.length();d.normalize();cop.position.addScaledVector(d,27*dt);cop.rotation.y=Math.atan2(d.x,d.z);lamp.material.color.setHex(Math.floor(clock*5)%2?0xff2030:0x2060ff);
+if(dist>90){chase=false;S.coins+=200;say('You escaped! +200')}else if(dist<3.5){chase=false;S.coins=Math.max(0,S.coins-300);speed=0;say('BUSTED! Fine 300 coins')}
+if(!chase){cop.visible=false;save()}}
+if(!onFoot&&Math.hypot(me.position.x-petrol.x,me.position.z-petrol.z)<7&&S.fuel<95&&S.coins>=50){S.fuel=100;S.coins-=50;say('Fuel full −50');save()}
+if(!onFoot&&Math.hypot(me.position.x-repair.x,me.position.z-repair.z)<7&&S.dmg>0&&S.coins>=100){S.dmg=0;S.coins-=100;say('Repaired −100');save()}
+if(gain){gain.gain.value=onFoot?0:.04;osc.frequency.value=45+Math.abs(speed)*3}
+$('spd').textContent=Math.round(Math.abs(speed)*3.6);$('stats').textContent='🪙 '+S.coins+'  ⛽ '+Math.round(S.fuel)+'%  🔧 '+S.dmg+'%';
+drawMap(f.position)}
+f=onFoot?man:me;const back=[9,15,6][view],up=[4.2,9,2.6][view];
+cam.position.set(f.position.x-Math.sin(heading)*back,up,f.position.z-Math.cos(heading)*back);cam.lookAt(f.position.x,1.2,f.position.z);
+ren.render(scene,cam)}
+requestAnimationFrame(tick);
 </script></body></html>
