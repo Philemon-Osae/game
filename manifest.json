@@ -1,8 +1,8 @@
 {
-  "name": "Neon Rain Racer",
-  "short_name": "Neon Racer",
+  "name": "Phil Nitro",
+  "short_name": "Phil Nitro",
   "id": "./",
-  "description": "Night racing through rainy neon Osu Street, Accra",
+  "description": "Phil Nitro — Night racing through rainy neon Osu Street, Accra. By Philemon Osae @phil_jazzy",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
