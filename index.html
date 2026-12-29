@@ -86,7 +86,6 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script>
-// v19 — THE 6 PROMPTS exactly as in TikTok: 1 Geometry, 2 PBR, 3 Planar, 4 Bloom, 5 Fog, 6 Grading+Rain
 const T=THREE,$=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
 function isPortrait(){return innerHeight>innerWidth && isTouch;}
@@ -276,4 +275,4 @@ $('spdNum').textContent=Math.round(Math.abs(speed)*3.6);$('distTxt').textContent
 note-=dt;if(note<=0)$('msg').style.display='none';else $('msg').style.display='block';
 comp.render();}
 function size(){ren.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}addEventListener('resize',size);size();requestAnimationFrame(tick);renderGarage();checkRotate();
-</script><script src="v19fix.js"></script><script src="v19pwa.js"></script></body></html>
+</script><script src="v19fix.js"></script><script src="v19pwa.js"></script><script src="v25upgrade.js"></script></body></html>
