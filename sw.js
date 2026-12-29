@@ -1,4 +1,4 @@
-const CACHE = 'phil-nitro-v32';
+const CACHE = 'phil-nitro-v33';
 const FILES = [
   "./",
   "index.html",
@@ -22,7 +22,7 @@ self.addEventListener('install', e => {
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('phil-nitro-') || k.startsWith('neon-rain-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k.startsWith('phil-nitro-') || k.startsWith('neon-rain-')) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
