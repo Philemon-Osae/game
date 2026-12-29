@@ -1,9 +1,10 @@
-
-const CACHE = 'neon-rain-v24';
+const CACHE = 'neon-rain-v25';
 const FILES = [
   "./",
   "index.html",
   "manifest.json",
+  "v19fix.js",
+  "v19pwa.js",
   "icon-192.png",
   "icon-512.png",
   "icon-maskable-512.png",
@@ -19,7 +20,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE).then(async (c) => {
+      await Promise.allSettled(FILES.map(f => c.add(f).catch(()=>{})));
+    }).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -28,13 +33,23 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// Your own files: newest from the network, saved copy when offline.
-// Library files never change, so the saved copy comes first.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+        return res;
+      }).catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+    );
+    return;
+  }
   const own = new URL(e.request.url).origin === self.location.origin;
   if (!own) {
-    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+      return res;
+    })));
     return;
   }
   e.respondWith(fetch(e.request).then(res => {
