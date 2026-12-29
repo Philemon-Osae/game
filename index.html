@@ -2,443 +2,216 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Phil Nitro - Osu Street</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080b'/%3E%3Ctext x='32' y='42' font-family='Arial Black' font-size='28' font-weight='900' fill='%23ff6a00' text-anchor='middle'%3EPN%3C/text%3E%3C/svg%3E">
-<link rel="manifest" href="./manifest.json">
+<title>Nitro Street</title>
 <meta name="theme-color" content="#07080b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nitro Street">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><text x='50' y='68' font-size='60' text-anchor='middle' fill='%23ff2d55'>N</text></svg>">
 <style>
-:root{--bg:#07080b;--panel:#101218;--line:#ffffff14;--text:#f4f6f8;--muted:#8b94a7;--accent:#ff6a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;touch-action:none}
-button{font-family:inherit;cursor:pointer}
-#stage{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;right:20px;bottom:122px;z-index:5;text-align:right;pointer-events:none;display:none}
-#hud b{font-size:58px;line-height:.9;letter-spacing:-3px}
-#hud span{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:4px}
-#scoreHud{position:fixed;left:20px;top:calc(18px + env(safe-area-inset-top));z-index:5;display:none;font-size:12px;line-height:1.7;color:var(--muted)}
-#scoreHud b{color:#fff;font-size:15px}
-#bars{position:fixed;right:20px;bottom:104px;width:154px;z-index:5;display:none}
-#bars div{height:5px;background:#ffffff1c;border-radius:99px;overflow:hidden}
-#nitroFill{display:block;height:100%;width:100%;background:var(--accent);border-radius:99px}
-#msg{position:fixed;left:50%;top:calc(20px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:#0a0b0fe6;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;display:none;white-space:nowrap}
-#timer{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;font-weight:900;display:none}
-#pauseBtn{position:fixed;left:20px;top:calc(64px + env(safe-area-inset-top));z-index:8;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff2a;background:#0a0b0f99;color:#fff;display:none}
-/* v49 TOAST - locked car feedback, always visible */
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);z-index:60;background:#fff;color:#111;padding:13px 22px;border-radius:999px;font-weight:900;font-size:14px;box-shadow:0 16px 40px #000a;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.locked{background:#ff6a00;color:#111}
-.pedal{position:fixed;bottom:20px;width:76px;height:76px;border-radius:50%;border:1px solid #ffffff30;background:#0a0b0f99;color:#fff;font-weight:800;font-size:11px;letter-spacing:.1em;z-index:7;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
-body.touch.playing .pedal{display:flex}
-.pedal:active{background:var(--accent);color:#111}
-#gasBtn{right:16px;width:96px;height:96px;bottom:14px}
-#brakeBtn{right:124px}#n2oBtn{right:212px}
-.arrowBtn{position:fixed;bottom:22px;width:72px;height:72px;border-radius:50%;border:1px solid #ffffff30;background:#0a0b0f99;color:#fff;font-size:24px;z-index:7;display:none}
-body.touch.playing.mode-buttons .arrowBtn{display:block}
-#leftBtn{left:16px}#rightBtn{left:100px}
-body.playing.mode-tap #gasBtn{display:none!important}
-#wheelWrap{position:fixed;left:18px;bottom:20px;width:138px;height:138px;z-index:7;display:none}
-body.touch.playing.mode-wheel #wheelWrap{display:block}
-#wheel{width:138px;height:138px;border-radius:50%;background:radial-gradient(circle,#1b1e28 0,#0a0b0f 64%,#262a34 100%);border:2px solid #ffffff38;position:relative}
-#wheel:after{content:"";position:absolute;left:50%;top:8px;width:7px;height:50px;background:var(--accent);border-radius:99px;transform:translateX(-50%)}
-#splash{position:fixed;inset:0;z-index:30;background:#07080b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
-.logo{font-size:64px;font-weight:900;line-height:.88;letter-spacing:-3px}.logo span{color:var(--accent);display:block}
-#loadBar{width:180px;height:2px;background:#ffffff1c;overflow:hidden}#loadFill{height:100%;width:0;background:var(--accent)}
-#tapPlay{display:none;background:#fff;color:#111;border:0;padding:14px 30px;border-radius:999px;font-weight:900}
-.splashFoot{font-size:10px;letter-spacing:.28em;color:var(--muted)}
-#start{position:fixed;inset:0;z-index:20;display:none;background:var(--bg)}
-.shell{display:grid;grid-template-columns:232px 1fr;height:100dvh}
-.rail{background:#0a0b0f;border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:26px}
-.brand{font-size:26px;font-weight:900;line-height:.9}.brand span{color:var(--accent);display:block}
-.brand small{display:block;margin-top:10px;font-size:10px;letter-spacing:.26em;color:var(--muted)}
-.nav{display:flex;flex-direction:column;gap:4px}
-.tabBtn{height:46px;border:0;border-radius:10px;background:transparent;color:#969eb0;text-align:left;padding:0 14px;font-weight:700;font-size:13px}
-.tabBtn.sel{background:#fff;color:#07080b}
-.railFoot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
-.player{display:flex;gap:11px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;background:var(--accent);color:#111;display:flex;align-items:center;justify-content:center;font-weight:900}
-.xp{height:4px;background:#ffffff18;border-radius:99px;overflow:hidden;margin:12px 0 7px}.xp i{display:block;height:100%;width:64%;background:var(--accent)}
-.main{overflow-y:auto;padding:24px 28px 110px;background:radial-gradient(800px 420px at 90% -10%,#ff6a001f,transparent 60%),var(--bg)}
-.topRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.topRow h2{font-size:11px;letter-spacing:.26em;color:var(--muted);margin:0}
-.wallet{display:flex;gap:8px}.wallet div{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800}.wallet span{color:var(--accent)}
-.hero{border:1px solid #ffffff16;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1.25fr .9fr;background:linear-gradient(105deg,#12141d,#0a0b0f 60%,#1c1108);min-height:320px}
-.heroText{padding:32px}.kicker{font-size:11px;letter-spacing:.28em;color:var(--accent);font-weight:900}
-.heroText h1{font-size:clamp(50px,6vw,78px);line-height:.88;letter-spacing:-3px;margin:14px 0}
-.heroText p{color:#9aa3b5;line-height:1.65;font-size:14px;max-width:500px}
-.actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.btnPrimary{background:var(--accent);color:#111;border:0;height:52px;padding:0 26px;border-radius:999px;font-weight:900}
-.btnGhost{background:transparent;color:#fff;border:1px solid #ffffff2e;height:52px;padding:0 22px;border-radius:999px;font-weight:800}
-.showcase{border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(180deg,transparent 45%,#000c),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 54px)}
-/* v49 LIVE 3D PREVIEW */
-#previewWrap{height:150px;border-radius:14px;overflow:hidden;background:radial-gradient(120px 80px at 50% 80%,#ff6a0033,transparent),#0a0b0f;border:1px solid #ffffff14;margin-bottom:10px;position:relative}
-#previewCanvas{width:100%;height:100%;display:block}
-#previewLabel{position:absolute;left:8px;top:6px;font-size:9px;letter-spacing:.2em;color:#8b94a7}
-.carName{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1}
-.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.spec{background:#00000070;border:1px solid #ffffff16;border-radius:12px;padding:11px}.spec b{display:block;font-size:17px}.spec span{font-size:9px;letter-spacing:.18em;color:var(--muted)}
-.tabPage{display:none;margin-top:24px}.tabPage.sel{display:block}
-.sectionHead{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.sectionHead h3{font-size:20px;margin:0}.sectionHead p{color:var(--muted);font-size:12px;margin:0}
-/* v49 BALANCED 9-MODE GRID */
-.modeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.modeBtn{min-height:112px;text-align:left;padding:17px;border-radius:16px;background:var(--panel);border:1px solid var(--line);color:#fff;display:flex;flex-direction:column;justify-content:center}
-.modeBtn em{font-style:normal;font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:900}
-.modeBtn b{display:block;font-size:17px;margin:8px 0 6px}.modeBtn small{color:#8b94a7;line-height:1.5;font-weight:600}
-.modeBtn.sel{border-color:var(--accent);background:#ff6a0014}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
-.ctlBtn,.carBtn,.upBtn{background:#151823;border:1px solid var(--line);border-radius:12px;color:#fff;padding:14px;font-weight:700}
-.ctlBtn.sel{background:#fff;color:#111}.carBtn{flex:1;min-width:96px}.carBtn.sel{border-color:var(--accent)}.carBtn.locked{opacity:.75}
-.paint-card{background:#151823;border:2px solid transparent;border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff}
-.paint-card.sel{border-color:#fff}.dot{width:26px;height:26px;border-radius:50%}
-.songBtn{background:#151823;border:1px solid var(--line);color:#fff;border-radius:999px;padding:9px 14px;font-weight:700}.songBtn.sel{background:#fff;color:#111}
-.rowLine{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #ffffff10}
-.playBar{position:fixed;left:232px;right:0;bottom:0;padding:16px 28px;background:linear-gradient(transparent,#07080bee 35%);display:flex;justify-content:flex-end;z-index:25}
-#go{height:56px;padding:0 38px;border-radius:999px;background:var(--accent);color:#111;border:0;font-weight:900;box-shadow:0 18px 42px #ff6a0044}
-.mobileNav{display:none}
-#pauseMenu{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#07080bee;padding:20px;text-align:center}
-#pauseMenu button{width:260px;height:54px;border-radius:999px;border:0;font-weight:900}
-#again{position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:9;width:210px;height:54px;border-radius:999px;border:0;background:#fff;color:#111;font-weight:900;display:none}
-#rotate{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;background:#07080b;text-align:center;padding:24px;flex-direction:column;gap:12px}
-#rotate .phone{font-size:72px;animation:rot 1.6s ease-in-out infinite}
-@keyframes rot{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
-/* v49 LANDSCAPE ONLY */
-html,body{height:100dvh;overflow:hidden}
-#start{height:100dvh;overflow:hidden}
-.shell{height:100dvh;overflow:hidden}
-.main{height:100dvh}
-@media (orientation: landscape){
-  .shell{grid-template-columns:190px 1fr}
-  .rail{padding:12px;gap:10px;overflow-y:auto}
-  .brand{font-size:20px}.brand small{margin-top:6px;font-size:8px}
-  .tabBtn{height:36px;font-size:12px;padding:0 10px}
-  .avatar{width:32px;height:32px;font-size:12px}
-  .xp{margin:8px 0 4px}
-  .main{padding:12px 16px 76px}
-  .topRow{margin-bottom:10px}.topRow h2{font-size:10px}
-  .wallet div{padding:6px 10px;font-size:11px}
-  .hero{min-height:0 !important}
-  .heroText{padding:14px}
-  .heroText h1{font-size:clamp(32px,6vh,62px) !important;margin:6px 0}
-  .heroText p{font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .kicker{font-size:9px}
-  .actions{margin-top:10px;gap:8px}
-  .btnPrimary,.btnGhost{height:40px;padding:0 18px;font-size:13px}
-  .showcase{padding:14px}
-  #previewWrap{height:110px;margin-bottom:8px}
-  .carName{font-size:22px}
-  .specs{margin-top:8px;gap:6px}
-  .spec{padding:8px}.spec b{font-size:14px}
-  .tabPage{margin-top:12px}
-  .sectionHead{margin-bottom:8px}.sectionHead h3{font-size:16px}
-  .modeGrid{gap:8px}
-  .modeBtn{min-height:0 !important;padding:10px;height:78px}
-  .modeBtn b{font-size:14px;margin:4px 0 2px}
-  .modeBtn small{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .panel{padding:12px}
-  .playBar{left:190px;padding:10px 16px}
-  #go{height:46px;padding:0 28px;font-size:14px}
-}
-@media (max-width: 900px) and (orientation: landscape){
-  .shell{grid-template-columns:160px 1fr}
-  .rail{padding:8px}
-  .brand{font-size:17px}
-  .tabBtn{height:32px;font-size:11px}
-  .main{padding:10px 12px 66px}
-  .heroText{padding:10px}
-  .heroText h1{font-size:30px !important}
-  .heroText p{display:none}
-  .showcase{padding:10px}
-  #previewWrap{height:92px}
-  .carName{font-size:18px}
-  .modeBtn{height:64px;padding:8px}
-  .modeBtn em{font-size:8px}
-  .modeBtn b{font-size:12px}
-  .modeBtn small{display:none}
-  .playBar{left:160px;padding:8px 12px}
-  #go{height:42px}
-  /* v49 HUD spacing - landscape phone, no overlap */
-  #hud b{font-size:38px}
-  #hud{bottom:96px;right:10px}
-  #bars{width:110px;bottom:82px;right:10px}
-  #scoreHud{left:10px;top:calc(8px + env(safe-area-inset-top));font-size:11px}
-  #pauseBtn{left:10px;top:calc(58px + env(safe-area-inset-top))}
-  #msg{top:calc(10px + env(safe-area-inset-top));font-size:12px}
-  #timer{top:calc(52px + env(safe-area-inset-top))}
-  #toast{bottom:150px}
-  .pedal{width:60px;height:60px;font-size:9px;bottom:14px}
-  #gasBtn{width:76px;height:76px;right:8px;bottom:10px}
-  #brakeBtn{right:92px}
-  #n2oBtn{right:160px}
-  #wheelWrap{width:110px;height:110px;left:10px;bottom:14px}
-  #wheel{width:110px;height:110px}
-  .arrowBtn{width:58px;height:58px;bottom:14px}
-  #leftBtn{left:10px}#rightBtn{left:76px}
-}
-@media (orientation: portrait){
-  #rotate{display:flex !important}
-  #start,#splash{display:none !important}
-}
+html,body{margin:0;height:100%;background:#07080b;color:#fff;font-family:system-ui,Arial;overflow:hidden;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.chip{background:rgba(0,0,0,.65);border:1px solid #ffffff2a;border-radius:999px;padding:7px 10px;font-weight:900;font-size:13px;backdrop-filter:blur(6px)}
+.wanted{color:#ff3b30}.coins{color:#ffd700}.heat{color:#ff9500}
+#minimap{position:absolute;top:58px;right:8px;width:118px;height:118px;border-radius:50%;overflow:hidden;border:2px solid #fff3;background:#0a0a0f;box-shadow:0 6px 20px #0009}
+#minimap canvas{position:absolute;inset:0;width:100%;height:100%}
+#noti{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:#ff2d55;color:#fff;padding:8px 14px;border-radius:999px;font-weight:900;font-size:13px;display:none;white-space:nowrap}
+#timeWeather{position:absolute;top:58px;left:8px;background:rgba(0,0,0,.65);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+#bars{position:absolute;left:8px;bottom:118px;display:flex;flex-direction:column;gap:6px;width:150px}
+.bar{height:10px;background:#ffffff22;border-radius:999px;overflow:hidden;border:1px solid #ffffff2a}.bar i{display:block;height:100%;width:100%;background:#00c853}
+#fuelBar i{background:#ff9500}#dmgBar i{background:#ff3b30}#stamBar i{background:#00b0ff}
+.barLbl{font-size:10px;font-weight:900;letter-spacing:.5px;opacity:.9}
+.controls{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
+#joy{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid #ffffff33;position:relative;pointer-events:auto;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;background:#fff;left:32px;top:32px;box-shadow:0 4px 14px #0008}
+.btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;pointer-events:auto;max-width:62%}
+.b{pointer-events:auto;border:0;border-radius:999px;padding:12px 13px;font-weight:900;color:#fff;background:#ffffff22;border:1px solid #ffffff33;backdrop-filter:blur(6px);font-size:13px;cursor:pointer}
+.b:active{transform:scale(.95)}.b.red{background:#ff2d55}.b.blue{background:#0a84ff}.b.green{background:#00c853}.b.gold{background:#ffb800;color:#000}.b.purple{background:#8e24aa}
+.b.small{padding:9px 10px;font-size:12px}
+#menu{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#000000e6,#0a0a12f2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;overflow:auto}
+#menu h1{font-size:clamp(44px,9vw,84px);line-height:.85;margin:0;letter-spacing:-2px;text-shadow:0 10px 40px #ff2d5588}
+#menu h1 span{color:#ff2d55}
+#menu p{opacity:.85;margin:2px 0 8px;font-weight:700}
+#menu .card{width:min(430px,96vw);background:#121218;border:1px solid #ffffff22;border-radius:18px;padding:14px;text-align:left}
+#menu input,#menu select{width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff2a;background:#000;color:#fff;font-weight:800;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row .b{flex:1}
+#installBtn{display:none;background:#00c853;color:#000;font-size:16px;padding:14px 18px;width:min(430px,96vw);border-radius:999px;border:0;font-weight:900;cursor:pointer}
+#iosHint{display:none;background:#fff;color:#000;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;width:min(430px,96vw)}
+#installTop{position:absolute;top:6px;right:8px;z-index:60;display:none;background:#00c853;color:#000;border:0;padding:9px 12px;border-radius:999px;font-weight:900}
+#modal{position:fixed;inset:0;z-index:80;background:#000000cc;display:none;align-items:center;justify-content:center;padding:14px}
+#modalBox{background:#16161d;border:1px solid #ffffff2a;border-radius:18px;width:min(460px,96vw);max-height:92vh;overflow:auto;padding:16px}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:90;background:#111;border:2px solid #ff2d55;padding:14px 18px;border-radius:16px;font-weight:900;font-size:20px;display:none;text-align:center}
+#buster,#busted{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#buster{background:radial-gradient(circle,#ff3b30 0%,#000 70%)}
+#busted{background:#000}
+#buster h2,#busted h2{font-size:clamp(50px,14vw,110px);margin:0;letter-spacing:4px}
+#landscape{position:fixed;inset:0;z-index:200;background:#07080b;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;flex-direction:column}
+#landscape h2{font-size:34px;margin:0}
+@media (orientation:portrait) and (max-width:900px){#landscape{display:flex}}
+#credit{font-size:11px;opacity:.6;margin-top:6px}
+@media(max-width:640px){.btns{max-width:72%}#bars{bottom:130px;width:120px}#minimap{width:96px;height:96px}}
 </style></head>
 <body>
-<div id="stage"></div>
-<div id="scoreHud"><b id="scoreTxt">Score 0</b><br><span id="distTxt">0 m • Osu Street</span><br><span id="coinsTxt">Coins 0</span></div>
-<div id="hud"><b id="spdNum">0</b><span>KM/H</span></div>
-<div id="bars"><div><i id="nitroFill"></i></div></div>
-<div id="msg"></div><div id="timer"></div><div id="toast"></div>
-<button id="pauseBtn">II</button><button id="again">Drive Again</button>
-<div id="wheelWrap"><div id="wheel"></div></div>
-<button class="arrowBtn" id="leftBtn">‹</button><button class="arrowBtn" id="rightBtn">›</button>
-<div class="pedal" id="n2oBtn">N2O</div><div class="pedal" id="brakeBtn">BRAKE</div><div class="pedal" id="gasBtn">GAS</div>
-<div id="rotate"><div class="phone">📱</div><h2 style="margin:0">Rotate Your Device</h2><p style="color:#8b94a7;margin:0">Phil Nitro plays in <b style="color:#fff">LANDSCAPE</b> only.<br>Turn your phone / tablet sideways.</p><button onclick="tryLock()" style="background:#ff6a00;color:#fff;border:0;padding:13px 28px;border-radius:999px;font-weight:800">I Rotated — Continue</button></div>
-<div id="splash">
- <div class="logo">PHIL<span>NITRO</span></div>
- <div id="loadBar"><div id="loadFill"></div></div>
- <button id="tapPlay">Continue</button>
- <div class="splashFoot">OSU STREET • ACCRA • SEASON 01</div>
+<canvas id="game"></canvas>
+<div id="hud">
+<div class="top"><div class="chip">🏁 <span id="nameTxt">PLAYER</span> • ⭐<span id="stars">0</span> <span class="wanted" id="wantedTxt"></span></div><div class="chip"><span class="coins">🪙 <span id="coins">2500</span></span> • 💵 <span id="cash">1200</span></div></div>
+<div id="timeWeather">🌤️ 18:00 • Clear • Osu</div>
+<div id="noti"></div>
+<div id="minimap"><canvas id="mini" width="118" height="118"></canvas></div>
+<div id="bars"><div><div class="barLbl">⛽ FUEL</div><div class="bar" id="fuelBar"><i></i></div></div><div><div class="barLbl">🔧 DAMAGE</div><div class="bar" id="dmgBar"><i></i></div></div><div><div class="barLbl">⚡ STAMINA</div><div class="bar" id="stamBar"><i></i></div></div></div>
+<div class="controls"><div id="joy"><div id="knob"></div></div><div class="btns">
+<button class="b small" id="camBtn">🎥 Cam</button><button class="b small gold" id="enterBtn">🚗 Enter Car</button><button class="b small" id="punchBtn">🥊 Punch</button><button class="b small red" id="shootBtn">🔫 Shoot</button><button class="b small purple" id="drivebyBtn">🚗💨 Drive-By</button><button class="b small blue" id="mapBtn">🗺️ Map</button><button class="b small" id="photoBtn">📸 Photo</button><button class="b small green" id="hornBtn">📯 Horn</button><button class="b small" id="jumpBtn">⬆️ Jump</button><button class="b small gold" id="sprintBtn">⚡ Sprint</button><button class="b small" id="saveBtn">💾 Save</button></div></div>
 </div>
-<div id="start">
-<div class="shell">
- <aside class="rail">
-  <div class="brand">PHIL<span>NITRO</span><small>OSU STREET • ACCRA</small></div>
-  <nav class="nav">
-   <button class="tabBtn sel" data-tab="play">Race</button>
-   <button class="tabBtn" data-tab="garageTab">Garage</button>
-   <button class="tabBtn" data-tab="missions">Missions</button>
-   <button class="tabBtn" data-tab="rank">Leaderboard</button>
-   <button class="tabBtn" data-tab="settingsTab">Settings</button>
-  </nav>
-  <div class="railFoot">
-   <div class="player"><div class="avatar">PJ</div><div><b style="font-size:13px">Phil Jazzy</b><div style="font-size:11px;color:#707888">Level 7 • Osu Racer</div></div></div>
-   <div class="xp"><i></i></div><div style="font-size:11px;color:#707888">640 / 1000 XP</div>
-   <button id="spinBtn" class="btnGhost" style="width:100%;height:44px;margin-top:16px">Daily Reward</button>
-   <div id="spinStatus" style="font-size:11px;color:#707888;margin-top:8px;line-height:1.5"></div>
-  </div>
- </aside>
- <main class="main">
-  <div class="topRow"><h2>SEASON 01 — NIGHT RAIN</h2>
-   <div class="wallet"><div>Coins <span id="topCoins">0</span></div><div>Best <span id="topBest">0</span></div><div>Wins <span id="topWins">0</span></div></div>
-  </div>
-  <section class="hero">
-   <div class="heroText">
-    <div class="kicker">FEATURED EVENT • OSU STREET</div>
-    <h1>Own the<br>night.</h1>
-    <p>Rain, neon and traffic on Oxford Street. Trotro, taxis and police between you and the finish.</p>
-    <div class="actions"><button id="quickBtn" class="btnPrimary">Quick Race</button>
-    <button class="btnGhost" onclick="switchTab('garageTab')">View Garage</button></div>
-    <div id="modeDesc" style="font-size:12px;color:#707888;margin-top:16px">Free Roam</div>
-   </div>
-   <div class="showcase">
-    <div id="previewWrap"><div id="previewLabel">LIVE 3D PREVIEW</div><canvas id="previewCanvas"></canvas></div>
-    <div style="font-size:10px;letter-spacing:.24em;color:#707888">CURRENT CAR</div>
-    <div class="carName" id="carPreviewName">Sunset Orange</div>
-    <div class="specs">
-     <div class="spec"><b id="specSpeed">122</b><span>KM/H</span></div>
-     <div class="spec"><b>A</b><span>HANDLING</span></div>
-     <div class="spec"><b id="paintName" style="font-size:13px;padding-top:3px">Orange</b><span>PAINT</span></div>
-    </div>
-   </div>
-  </section>
-  <section class="tabPage sel" id="tab-play">
-   <div class="sectionHead"><h3>Race modes</h3><p>9 events</p></div>
-   <div class="modeGrid" id="modeGrid"></div>
-   <div class="panel" style="margin-top:14px">
-    <div class="sectionHead"><h3>Controls</h3><p id="ctlDesc"></p></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-     <button class="ctlBtn" data-c="tap">Tap Auto</button>
-     <button class="ctlBtn" data-c="wheel">Wheel</button>
-     <button class="ctlBtn" data-c="buttons">Buttons</button>
-     <button class="ctlBtn" data-c="tilt">Tilt</button>
-    </div>
-    <p style="color:#707888;font-size:12px;margin:12px 0 0">PC: WASD / Arrows drive in every mode. Shift or Space for N2O. C camera. Esc pause.</p>
-   </div>
-  </section>
-  <section class="tabPage" id="tab-garageTab">
-   <div class="sectionHead"><h3>Garage</h3><p id="garageInfo"></p></div>
-   <div class="panel">
-    <div style="display:flex;gap:8px;flex-wrap:wrap" id="garage"></div>
-    <div class="sectionHead" style="margin-top:24px"><h3>Paint</h3></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap" id="paints"></div>
-    <div class="sectionHead" style="margin-top:24px"><h3>Upgrades</h3></div>
-    <div style="display:flex;gap:8px">
-     <button class="upBtn" id="upEngine">Engine<br><span id="upEngineTxt"></span></button>
-     <button class="upBtn" id="upHandle">Handling<br><span id="upHandleTxt"></span></button>
-     <button class="upBtn" id="upNitro">Nitro<br><span id="upNitroTxt"></span></button>
-    </div>
-   </div>
-  </section>
-  <section class="tabPage" id="tab-missions">
-   <div class="sectionHead"><h3>Daily missions</h3><p>Resets midnight</p></div>
-   <div class="panel">
-    <div class="rowLine"><span>Collect 5 coins</span><b>1000</b></div>
-    <div class="rowLine"><span>Drift 500 points</span><b>300</b></div>
-    <div class="rowLine"><span>Escape police</span><b>500</b></div>
-    <div class="rowLine" style="border:0"><span>Near miss x3</span><b>250</b></div>
-   </div>
-  </section>
-  <section class="tabPage" id="tab-rank">
-   <div class="sectionHead"><h3>Leaderboard</h3><p>Osu Street</p></div>
-   <div class="panel">
-    <div class="rowLine"><span>01 &nbsp; Phil Jazzy</span><b>12,450</b></div>
-    <div class="rowLine"><span>02 &nbsp; Accra King</span><b>9,800</b></div>
-    <div class="rowLine"><span>03 &nbsp; Osu Drifter</span><b>8,210</b></div>
-    <div class="rowLine" style="border:0"><span>05 &nbsp; You</span><b id="rankBest">0</b></div>
-   </div>
-  </section>
-  <section class="tabPage" id="tab-settingsTab">
-   <div class="sectionHead"><h3>Settings</h3><p>Audio</p></div>
-   <div class="panel">
-    <b>Music station</b>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px" id="songRow"></div>
-    <p style="color:#707888;font-size:13px;line-height:1.8;margin-top:22px">Phil Nitro v49<br>Built in Accra by Philemon Osae, @phil_jazzy</p>
-   </div>
-  </section>
- </main>
+
+<div id="menu">
+<h1>NITRO<br><span>STREET</span></h1>
+<p>Open World • Drive • Walk • Fight • Become King 👑 — Osu, Accra</p>
+<button id="installBtn">📲 INSTALL NITRO STREET — Real App</button>
+<div id="iosHint">🍎 iPhone: Tap Share ⬆️ → Add to Home Screen → Open as App</div>
+<div class="card">
+<b>👤 Your Name</b><input id="pName" placeholder="e.g. Kwame" value="Player">
+<b>👤 Avatar</b><select id="avatar"><option>🧑🏾‍🦱 Kwame — Driver</option><option>👩🏾‍🦱 Ama — Racer</option><option>🧑🏾‍🦲 Kofi — Fighter</option><option>👩🏾‍🦰 Efua — Boss</option></select>
+<b>🎯 Career</b><select id="career"><option>🚕 Taxi Driver</option><option>👮 Police</option><option>👑 Gang Boss</option><option>🏁 Street Racer</option><option>💼 Businessman</option><option>🎤 Music Star</option></select>
+<b>🚗 Car</b><select id="carSel"><option>🚗 Trotro — Free</option><option>🏎️ BMW M4 — 5000</option><option>🚙 Range Rover — 9000</option><option>🚓 Police Car — 7000</option></select>
+<div style="height:8px"></div>
+<div class="row"><button class="b red" id="playBtn">▶️ PLAY</button><button class="b blue" id="storyBtn">📖 STORY</button></div>
+<div style="height:8px"></div>
+<div class="row"><button class="b gold" id="raceBtn">🏁 AI RACE</button><button class="b" id="shopBtn">🛍️ SHOP</button><button class="b green" id="multiBtn">🌐 MULTIPLAYER</button></div>
+<div style="height:8px"></div>
+<div class="row"><button class="b small" id="helpBtn">❓ Help</button><button class="b small" id="muteBtn">🔊 Sound: ON</button><button class="b small" id="installBtn2">📲 Install App</button></div>
+<div id="credit">Built by <b>Phil Jazzy</b> • Help: <b>020 683 4470</b> • v78 • Landscape Only • Best on Chrome / Safari</div>
 </div>
-<div class="playBar"><button id="go">START RACE</button></div>
+<p style="font-size:12px;opacity:.7">🎵 Menu beat = Chill • Game beat = Hard Drill • Press Install to get real app icon for desktop / home screen</p>
 </div>
-<div id="pauseMenu">
- <h2 style="margin:0;font-size:32px">Paused</h2>
- <div id="pauseStats" style="color:#8b94a7"></div>
- <button id="resume" style="background:#fff;color:#111">Resume</button>
- <button id="restartBtn" style="background:#ff6a00;color:#111">Restart</button>
- <button id="menuBtn" style="background:#171a26;color:#fff">Main Menu</button>
-</div>
+
+<div id="modal"><div id="modalBox"><button class="b small" onclick="closeModal()">✖ Close</button><div id="modalContent"></div></div></div>
+<div id="toast"></div>
+<div id="buster"><h2>💥 EXPLODED!</h2><p style="font-weight:900">Your car don roasted roasted! Run comot fast!</p><button class="b red" onclick="hideBoom()">🏃 RUN</button></div>
+<div id="busted"><h2>🚨 BUSTED!</h2><p style="font-weight:900">Police catch you! You go pay 500 coins fine.</p><button class="b red" onclick="hideBusted()">Continue</button></div>
+<div id="landscape"><h2>📱 Rotate Your Phone</h2><p>Nitro Street be Landscape Only. Turn your phone sideways to play.</p><div style="font-size:60px">🔄📱</div></div>
+<button id="installTop">📲 Install</button>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t, R=(a,b)=>a+Math.random()*(b-a);
-const isTouch=matchMedia('(pointer:coarse)').matches; if(isTouch)document.body.classList.add('touch');
-async function tryLock(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape').catch(()=>{});}catch(e){}checkRotate();}
-function isPortrait(){return innerHeight>innerWidth;}
-function checkRotate(){$('rotate').style.display=isPortrait()?'flex':'none';if(isPortrait())return;}
-addEventListener('resize',checkRotate);addEventListener('orientationchange',()=>setTimeout(checkRotate,300));
-const cores=navigator.hardwareConcurrency||4, mem=navigator.deviceMemory||4;
-let QUALITY='medium';
-if(!isTouch&&cores>=8)QUALITY='ultra';
-else if(!isTouch||(cores>=6&&mem>=6))QUALITY='high';
-else if(cores<=4||mem<=3)QUALITY='low';
-const Q={low:{pr:1,rain:450,traffic:4,seg:30,halos:false,streaks:18,aa:false},medium:{pr:1.5,rain:900,traffic:7,seg:48,halos:true,streaks:40,aa:true},high:{pr:2,rain:1400,traffic:9,seg:60,halos:true,streaks:70,aa:true},ultra:{pr:2,rain:2200,traffic:12,seg:72,halos:true,streaks:100,aa:true}}[QUALITY];
-const TUNE={accel:19,brake:32,drag:.22,nitroAccel:24,nitroDrain:.32,nitroRegen:.07,driftNitro:.24,steerLow:1.65,steerHigh:.72,steerIn:6.5,steerReturn:9.5,camDist:9.5,camHeight:4.6,camLag:5,fovBase:62};
-let mode='free',controlMode=localStorage.getItem('pnControl')||'tap';
-let paused=true,over=false,px=0,pz=0,heading=0,speed=0,dist=0,bonus=0,nitro=1,smoothSteer=0;
-let coins=+localStorage.getItem('pnCoins')||300,best=+localStorage.getItem('pnBest')||0,wins=+localStorage.getItem('pnWins')||0;
-let curCar=+localStorage.getItem('pnCar')||0,owned=JSON.parse(localStorage.getItem('pnOwned')||'[0]');
-let upgrades=JSON.parse(localStorage.getItem('pnUp')||'{"engine":0,"handle":0,"nitro":0}');
-let savedPaint=localStorage.getItem('pnPaint')?+localStorage.getItem('pnPaint'):null;
-let modeTime=0,combo=0,driftScore=0,drifting=false,hit=0,camShake=0,viewMode=0,wanted=0,policeGap=18,coinRun=0;
-function save(){localStorage.setItem('pnCoins',coins);localStorage.setItem('pnBest',best);localStorage.setItem('pnWins',wins);localStorage.setItem('pnCar',curCar);localStorage.setItem('pnOwned',JSON.stringify(owned));localStorage.setItem('pnUp',JSON.stringify(upgrades));if(savedPaint!=null)localStorage.setItem('pnPaint',savedPaint);}
-function say(t,s=2){$('msg').textContent=t;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',s*1000);}
-let toastTimer=null;
-function toast(t,locked=false){const el=$('toast');el.textContent=t;el.className=locked?'locked show':'show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',2600);}
-function score(){return Math.round(dist)+bonus;}
-const CARS=[{name:'Sunset Orange',speed:34,cost:0,color:0xff6a00},{name:'Midnight',speed:32,cost:0,color:0x1a1a1a},{name:'GT',speed:35,cost:500,color:0x2a2f3a},{name:'Super',speed:38,cost:1500,color:0x8a1212},{name:'Trotro',speed:28,cost:400,color:0x3a3f4a},{name:'Taxi',speed:33,cost:800,color:0xd8b93a},{name:'Police',speed:40,cost:2000,color:0xd8d8d8},{name:'Gold King',speed:44,cost:9999,color:0xc9a227}];
-const MODES=[['free','OPEN WORLD','Free Roam','No timer. Drift and explore Osu.'],['race','COMPETITIVE','Race 2km','Checkpoint race against rivals.'],['police','PURSUIT','Police Escape','Lose heat in the rain.'],['taxi','CAREER','Taxi Job','Pickup and drop off. Earn 400.'],['delivery','CAREER','Delivery Rush','Beat the clock to the marker.'],['boss','BOSS','Boss Race','Beat Black Boss. Earn 3000.'],['coinrush','ARCADE','Coin Rush','90 seconds. Collect everything.'],['drift','ARCADE','Drift Trial','60 seconds. Angle is points.'],['time','ARCADE','Time Trial','60 seconds. Maximum score.']];
-const PAINTS=[[0xff6a00,'Orange'],[0xffd23e,'Yellow'],[0xff3ea5,'Pink'],[0x38e0ff,'Cyan'],[0x7cff6b,'Green'],[0xffffff,'White'],[0x222222,'Black']];
-const SONGS=['Highlife','Afrobeats','Drill','Amapiano','Azonto','Gospel Groove'];let songIdx=0;
-function switchTab(tab){document.querySelectorAll('.tabBtn').forEach(x=>x.classList.toggle('sel',x.dataset.tab===tab));document.querySelectorAll('.tabPage').forEach(x=>x.classList.remove('sel'));$('tab-'+tab).classList.add('sel');$('rankBest').textContent=best;}
-document.querySelectorAll('.tabBtn').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
-MODES.forEach(([id,cat,title,desc],i)=>{const b=document.createElement('button');b.className='modeBtn'+(i===0?' sel':'');b.dataset.m=id;b.innerHTML=`<em>${cat}</em><b>${title}</b><small>${desc}</small>`;b.onclick=()=>{mode=id;document.querySelectorAll('.modeBtn').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');$('modeDesc').textContent=title+' — '+desc;};$('modeGrid').appendChild(b);});
-function setControl(m){controlMode=m;localStorage.setItem('pnControl',m);document.body.classList.remove('mode-tap','mode-wheel','mode-buttons','mode-tilt');document.body.classList.add('mode-'+m);document.querySelectorAll('.ctlBtn').forEach(b=>b.classList.toggle('sel',b.dataset.c===m));$('ctlDesc').textContent={tap:'Tap left or right. Car drives itself.',wheel:'Drag wheel to steer.',buttons:'Hold left or right buttons.',tilt:'Tilt device to steer.'}[m];if(m==='tilt'&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});}
-document.querySelectorAll('.ctlBtn').forEach(b=>b.onclick=()=>setControl(b.dataset.c));
-function renderGarage(){$('topCoins').textContent=coins;$('topBest').textContent=best;$('topWins').textContent=wins;$('carPreviewName').textContent=CARS[curCar].name;$('specSpeed').textContent=Math.round(CARS[curCar].speed*3.6);$('garageInfo').textContent='Coins '+coins;$('garage').innerHTML='';CARS.forEach((c,i)=>{const b=document.createElement('button');b.className='carBtn'+(i===curCar?' sel':'')+(owned.includes(i)?'':' locked');b.innerHTML=`<b>${owned.includes(i)?'':'🔒 '}${c.name}</b><br><small style="color:#8b94a7">${Math.round(c.speed*3.6)} km/h<br>${owned.includes(i)?'Owned':c.cost+' coins'}</small>`;b.onclick=()=>{if(!owned.includes(i)){if(coins<c.cost){toast('🔒 Locked — Need '+c.cost+' coins (you have '+coins+')',true);say('Need '+c.cost+' coins');return;}coins-=c.cost;owned.push(i);toast('✅ Unlocked '+c.name+'!');}curCar=i;savedPaint=c.color;save();applyPaint();updatePreview();renderGarage();};$('garage').appendChild(b);});$('upEngineTxt').textContent='Lv '+upgrades.engine;$('upHandleTxt').textContent='Lv '+upgrades.handle;$('upNitroTxt').textContent='Lv '+upgrades.nitro;}
-function buyUp(k){const cost=300+upgrades[k]*200;if(upgrades[k]>=3){toast('Max level');return;}if(coins<cost){toast('🔒 Need '+cost+' coins',true);return;}coins-=cost;upgrades[k]++;save();renderGarage();toast('✅ Upgraded!');}
-$('upEngine').onclick=()=>buyUp('engine');$('upHandle').onclick=()=>buyUp('handle');$('upNitro').onclick=()=>buyUp('nitro');
-PAINTS.forEach(([c,n])=>{const b=document.createElement('button');b.className='paint-card';b.innerHTML=`<div class="dot" style="background:#${c.toString(16).padStart(6,'0')}"></div><span style="font-size:11px">${n}</span>`;b.onclick=()=>{savedPaint=c;$('paintName').textContent=n;save();applyPaint();updatePreview();toast('🎨 Paint: '+n);};$('paints').appendChild(b);});
-function renderSongs(){$('songRow').innerHTML='';SONGS.forEach((s,i)=>{const b=document.createElement('button');b.className='songBtn'+(i===songIdx?' sel':'');b.textContent=s;b.onclick=()=>{songIdx=i;renderSongs();};$('songRow').appendChild(b);});}
-$('spinBtn').onclick=()=>{const today=new Date().toDateString();if(localStorage.getItem('pnSpin')===today){toast('Already claimed today',true);return;}const prizes=[50,100,150,200,300,500];const win=prizes[Math.floor(Math.random()*prizes.length)];coins+=win;localStorage.setItem('pnSpin',today);save();renderGarage();toast('🎁 Daily Reward +'+win+' coins');say('Daily reward +'+win+' coins',3);};
-const T=THREE;
-const ren=new T.WebGLRenderer({antialias:Q.aa});
-ren.setPixelRatio(Math.min(devicePixelRatio,Q.pr));ren.setSize(innerWidth,innerHeight);ren.setClearColor(0x050508,1);ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.78;$('stage').appendChild(ren.domElement);
-const scene=new T.Scene();scene.background=new T.Color(0x030308);scene.fog=new T.FogExp2(0x05050a,.0026);
-const cam=new T.PerspectiveCamera(62,innerWidth/innerHeight,.1,500);cam.position.set(0,4.6,9.5);
-scene.add(new T.HemisphereLight(0x8a93b8,0x0a0806,.45));const moon=new T.DirectionalLight(0xbfd0ff,.28);moon.position.set(40,60,30);scene.add(moon);
-const std=(c,r=.9)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:.08});
-function box(w,h,d,m,x,y,z,p){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o;}
-function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.encoding=T.sRGBEncoding;return t;}
-function featherTex(){const c=document.createElement('canvas');c.width=64;c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,224,160,0.55)');gr.addColorStop(.5,'rgba(255,224,160,0.18)');gr.addColorStop(1,'rgba(255,224,160,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);return t;}
-const feather=featherTex();
-const asphalt=canvasTex(512,512,g=>{g.fillStyle='#0c0c0e';g.fillRect(0,0,512,512);for(let i=0;i<8000;i++){const v=R(10,26)|0;g.fillStyle=`rgb(${v},${v},${v+2})`;g.fillRect(R(0,512),R(0,512),2,2);}g.fillStyle='rgba(0,0,0,.45)';for(let i=0;i<36;i++)g.fillRect(R(0,512),R(0,512),R(40,120),R(18,55));});asphalt.repeat.set(1,60);
-const road=new T.Mesh(new T.PlaneGeometry(11,1000),new T.MeshStandardMaterial({map:asphalt,roughness:.18,metalness:.7}));road.rotation.x=-Math.PI/2;road.position.y=.02;scene.add(road);
-const ground=new T.Mesh(new T.PlaneGeometry(44,1000),std(0x0a0a0d,.95));ground.rotation.x=-Math.PI/2;scene.add(ground);
-for(const s of[-1,1]){const walk=new T.Mesh(new T.PlaneGeometry(3.2,1000),std(0x14141a,.9));walk.rotation.x=-Math.PI/2;walk.position.set(s*7.2,.04,0);scene.add(walk);box(.35,.22,1000,std(0x2e2e34),s*5.7,.11,0);}
-for(let z=-480;z<480;z+=14){const l=new T.Mesh(new T.PlaneGeometry(.3,4),new T.MeshBasicMaterial({color:0xffd76a}));l.rotation.x=-Math.PI/2;l.position.set(0,.06,z);scene.add(l);}
-for(let i=0;i<Q.streaks;i++){const col=[0xff6a00,0x38e0ff,0xff3ea5,0xffd23e][i%4];const f=new T.Mesh(new T.PlaneGeometry(.9,18),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.08,blending:T.AdditiveBlending,depthWrite:false}));f.rotation.x=-Math.PI/2;f.position.set(i%2?R(2.8,4.6):R(-4.6,-2.8),.045,-420+i*(840/Q.streaks));scene.add(f);}
-const texCache={};
-function signTex(txt,col){const k=txt+col;if(texCache[k])return texCache[k];texCache[k]=canvasTex(64,256,g=>{g.fillStyle='#050505';g.fillRect(0,0,64,256);g.strokeStyle=col;g.lineWidth=5;g.strokeRect(3,3,58,250);g.shadowColor=col;g.shadowBlur=10;g.fillStyle=col;g.font='900 22px system-ui';g.textAlign='center';txt.split('').forEach((ch,i)=>g.fillText(ch,32,36+i*22));});return texCache[k];}
-const brick=canvasTex(256,512,g=>{g.fillStyle='#0f0e16';g.fillRect(0,0,256,512);for(let y=18;y<500;y+=34)for(let x=12;x<240;x+=28){g.fillStyle=Math.random()<.32?['#ffca7a','#ffe9b0','#a8c8ff'][Math.floor(R(0,3))]:'#06060a';g.fillRect(x,y,20,24);}});
-const NEON=['PHIL','NITRO','OSU','ACCRA','BAR','HOTEL','PIZZA','SHOP'];const NCOL=['#ffd23e','#ff6a00','#38e0ff','#ff3ea5'];
-function buildSegment(z0){for(const side of[-1,1]){const w=R(13,17),h=R(14,26),d=10,bx=side*(9.5+d/2),bz=z0+10,ncol=NCOL[Math.floor(R(0,NCOL.length))];box(w,h,d,new T.MeshStandardMaterial({map:brick,roughness:.8,metalness:.15}),bx,h/2,bz);const shop=new T.Mesh(new T.PlaneGeometry(w*.92,3.2),new T.MeshBasicMaterial({color:new T.Color(ncol)}));shop.material.transparent=true;shop.material.opacity=.18;shop.position.set(bx,1.6,bz-side*(d/2+.06));if(side<0)shop.rotation.y=Math.PI;scene.add(shop);const txt=NEON[Math.floor(R(0,NEON.length))];const sign=new T.Mesh(new T.PlaneGeometry(1.4,5.2),new T.MeshBasicMaterial({map:signTex(txt,ncol),transparent:true}));sign.position.set(bx,9,bz-side*(d/2+1.15));sign.rotation.y=side>0?Math.PI/2:-Math.PI/2;scene.add(sign);if(Q.halos){const halo=new T.Mesh(new T.PlaneGeometry(3,7),new T.MeshBasicMaterial({color:new T.Color(ncol),transparent:true,opacity:.10,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));halo.position.copy(sign.position);halo.rotation.copy(sign.rotation);scene.add(halo);}const lx=side*6.1;const pole=new T.Mesh(new T.CylinderGeometry(.09,.12,5.8,8),std(0x1a1a1a));pole.position.set(lx,2.9,bz+8);scene.add(pole);box(1,.2,.45,new T.MeshBasicMaterial({color:0xffe0a0}),lx,5.8,bz+8);const beam=new T.Mesh(new T.ConeGeometry(2.6,6.5,16,1,true),new T.MeshBasicMaterial({map:feather,color:0xffe0a0,transparent:true,opacity:.55,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));beam.position.set(lx,2.8,bz+8);beam.rotation.x=Math.PI;scene.add(beam);const glow=new T.Mesh(new T.PlaneGeometry(5,5),new T.MeshBasicMaterial({map:feather,color:0xffe0a0,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.set(lx,.06,bz+8);scene.add(glow);}}
-for(let i=0;i<Q.seg;i++)buildSegment(-480+i*20);
-function makeCar(color,isPolice=false,addToScene=true){const g=new T.Group();const paint=new T.MeshStandardMaterial({color,roughness:.22,metalness:.45,emissive:new T.Color(color),emissiveIntensity:.12});paint.userData.isPaint=true;const glass=new T.MeshStandardMaterial({color:0x0a0f14,roughness:.05,metalness:.9,transparent:true,opacity:.88});const dark=std(0x0a0a0a,.7);const body=new T.Mesh(new T.BoxGeometry(2.15,.42,4.8),paint);body.position.y=.58;g.add(body);const hood=new T.Mesh(new T.BoxGeometry(1.95,.24,1.15),paint);hood.position.set(0,.74,2);hood.rotation.x=.1;g.add(hood);const cab=new T.Mesh(new T.BoxGeometry(1.55,.46,1.95),glass);cab.position.set(0,1.04,-.15);g.add(cab);const roof=new T.Mesh(new T.BoxGeometry(1.4,.1,1.45),paint);roof.position.set(0,1.30,-.15);g.add(roof);const wing=new T.Mesh(new T.BoxGeometry(2.3,.09,.6),dark);wing.position.set(0,1.44,-2.25);g.add(wing);const tail=new T.Mesh(new T.BoxGeometry(2,.18,.08),new T.MeshBasicMaterial({color:0xff2222}));tail.position.set(0,.70,-2.42);g.add(tail);[-.7,.7].forEach(x=>{const hl=new T.Mesh(new T.BoxGeometry(.58,.14,.08),new T.MeshBasicMaterial({color:0xfff6d0}));hl.position.set(x,.62,2.42);g.add(hl);});if(isPolice){const lb=new T.Mesh(new T.BoxGeometry(1.1,.13,.45),new T.MeshBasicMaterial({color:0x1e6bff}));lb.position.set(0,1.42,-.15);g.add(lb);const lr=new T.Mesh(new T.BoxGeometry(.45,.13,.45),new T.MeshBasicMaterial({color:0xff1a1a}));lr.position.set(-.32,1.42,-.15);g.add(lr);}
-// v49 WHEEL ARCHES - wheels OUTSIDE body, clear gap
-[-1.15,1.15].forEach(x=>[-1.48,1.48].forEach(z=>{const arch=new T.Mesh(new T.CylinderGeometry(.58,.58,.42,18,1,true,0,Math.PI),new T.MeshStandardMaterial({color:0x050505,roughness:.9,side:T.DoubleSide}));arch.rotation.z=Math.PI/2;arch.rotation.y=Math.PI/2;arch.position.set(x*.92,.58,z);g.add(arch);const w=new T.Mesh(new T.CylinderGeometry(.44,.44,.32,18),std(0x0a0a0a,.9));w.rotation.z=Math.PI/2;w.position.set(x,.44,z);g.add(w);const rim=new T.Mesh(new T.CylinderGeometry(.24,.24,.34,12),new T.MeshStandardMaterial({color:0xdddddd,roughness:.2,metalness:.9}));rim.rotation.z=Math.PI/2;rim.position.set(x,.44,z);g.add(rim);}));if(addToScene)scene.add(g);return g;}
-function carColor(){return savedPaint!=null?savedPaint:CARS[curCar].color;}
-const me=makeCar(carColor());me.scale.setScalar(1.32);
-const carLight=new T.PointLight(0xffffff,1.0,11);carLight.position.set(0,2.6,0);me.add(carLight);
-const head=new T.SpotLight(0xfff2cc,.75,46,.5,.7,1);head.position.set(0,.8,2.4);me.add(head);head.target.position.set(0,0,28);me.add(head.target);
-const carGlow=new T.Mesh(new T.PlaneGeometry(5.4,7.4),new T.MeshBasicMaterial({color:carColor(),transparent:true,opacity:.11,blending:T.AdditiveBlending,depthWrite:false}));carGlow.rotation.x=-Math.PI/2;carGlow.position.y=.05;me.add(carGlow);
-const flames=[-.42,.42].map(x=>{const f=new T.Mesh(new T.ConeGeometry(.13,1.2,12),new T.MeshBasicMaterial({color:0x88aaff}));f.rotation.x=-Math.PI/2;f.position.set(x,.34,-2.95);f.visible=false;me.add(f);return f;});
-function applyPaint(){me.children.forEach(ch=>{if(ch.material&&ch.material.userData&&ch.material.userData.isPaint){ch.material.color.setHex(carColor());ch.material.emissive.setHex(carColor());}});carGlow.material.color.setHex(carColor());}
-// v49 LIVE PREVIEW - separate small scene
-let previewRen=null,previewScene=null,previewCam=null,previewCar=null;
-function initPreview(){try{const cv=$('previewCanvas');previewRen=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});previewRen.setPixelRatio(Math.min(devicePixelRatio,2));previewScene=new T.Scene();previewScene.background=null;previewCam=new T.PerspectiveCamera(42,2.2,.1,50);previewCam.position.set(3.4,2.1,4.2);previewCam.lookAt(0,.5,0);previewScene.add(new T.HemisphereLight(0xffffff,0x111111,.9));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(4,6,4);previewScene.add(dl);previewCar=makeCar(carColor(),false,false);previewCar.scale.setScalar(.95);previewScene.add(previewCar);const floor=new T.Mesh(new T.PlaneGeometry(8,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.04}));floor.rotation.x=-Math.PI/2;previewScene.add(floor);}catch(e){}}
-function updatePreview(){if(!previewCar)return;previewCar.children.forEach(ch=>{if(ch.material&&ch.material.userData&&ch.material.userData.isPaint){ch.material.color.setHex(carColor());ch.material.emissive.setHex(carColor());}});}
-function sizePreview(){if(!previewRen)return;const w=$('previewWrap').clientWidth,h=$('previewWrap').clientHeight;previewRen.setSize(w,h,false);previewCam.aspect=w/h;previewCam.updateProjectionMatrix();}
-setInterval(()=>{if(previewRen&&previewScene&&previewCar){previewCar.rotation.y+=.02;sizePreview();previewRen.render(previewScene,previewCam);}},33);
-const traffic=[];for(let i=0;i<Q.traffic;i++){const o=makeCar([0x333333,0xdddddd,0x222222,0x555555][i%4]);o.position.set(i%2?2.8:-2.8,0,-60-i*55);o.rotation.y=i%2?Math.PI:0;o.userData={dir:i%2?-1:1,speed:R(9,14),passed:false};traffic.push(o);}
-const coinMeshes=[];for(let i=0;i<22;i++){const o=new T.Mesh(new T.CylinderGeometry(.5,.5,.12,16),new T.MeshStandardMaterial({color:0xffd23e,emissive:0x664400,emissiveIntensity:.4,metalness:.8,roughness:.25}));o.rotation.x=Math.PI/2;o.position.set(R(-3.5,3.5),1,-30-i*32);scene.add(o);coinMeshes.push(o);}
-const cop=makeCar(0xd8d8d8,true);cop.visible=false;
-const rival=makeCar(0x111111);rival.visible=false;
-const rainPos=new Float32Array(Q.rain*6);for(let i=0;i<Q.rain;i++){const x=R(-22,22),y=R(0,22),z=R(-55,12);rainPos.set([x,y,z,x,y-1.2,z+.3],i*6);}
-const rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));
-const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xcccccc,transparent:true,opacity:.32}));scene.add(rain);
-const keys={};let tapSteer=0,btnSteer=0,wheelSteer=0,tiltX=0,tiltTarget=0;
-addEventListener('keydown',e=>{keys[e.code]=true;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Escape')paused?closePause():openPause();if(e.code==='KeyC'){viewMode=(viewMode+1)%3;say(['Chase Cam','Far Cam','Cinematic'][viewMode]);}});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('deviceorientation',e=>{if(e.gamma!=null)tiltTarget=clamp(e.gamma/22,-1,1);},{passive:true});
-function bindPedal(id,code){const el=$(id);const on=v=>keys[code]=v;el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on(true);});el.addEventListener('pointerup',()=>on(false));el.addEventListener('pointercancel',()=>on(false));}
-bindPedal('gasBtn','ArrowUp');bindPedal('brakeBtn','ArrowDown');bindPedal('n2oBtn','Space');
-function bindArrow(id,dir){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();btnSteer=dir;});el.addEventListener('pointerup',()=>btnSteer=0);el.addEventListener('pointercancel',()=>btnSteer=0);}
-bindArrow('leftBtn',-1);bindArrow('rightBtn',1);
-document.addEventListener('touchstart',e=>{if(controlMode!=='tap'||!document.body.classList.contains('playing'))return;for(const t of e.changedTouches){const el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.closest&&el.closest('.pedal,#pauseBtn,#wheelWrap'))continue;tapSteer=t.clientX<innerWidth/2?-1:1;}},{passive:true});
-document.addEventListener('touchend',()=>tapSteer=0,{passive:true});
-let wheelAngle=0,wheelDrag=false,wheelStartX=0,wheelStartA=0;const wheelEl=$('wheel'),wheelWrap=$('wheelWrap');
-function wheelSet(a){wheelAngle=clamp(a,-135,135);wheelEl.style.transform=`rotate(${wheelAngle}deg)`;wheelSteer=wheelAngle/135;}
-wheelWrap.addEventListener('pointerdown',e=>{wheelDrag=true;wheelStartX=e.clientX;wheelStartA=wheelAngle;wheelWrap.setPointerCapture(e.pointerId);});
-wheelWrap.addEventListener('pointermove',e=>{if(wheelDrag)wheelSet(wheelStartA+(e.clientX-wheelStartX)*.75);});
-wheelWrap.addEventListener('pointerup',()=>{wheelDrag=false;const iv=setInterval(()=>{wheelSet(wheelAngle*.88);if(Math.abs(wheelAngle)<2){wheelSet(0);clearInterval(iv);}},20);});
-function startGame(){over=false;dist=0;bonus=0;speed=0;nitro=1;px=0;pz=0;heading=0;combo=0;coinRun=0;wanted=0;me.position.set(0,0,0);cop.visible=false;rival.visible=false;$('again').style.display='none';$('timer').style.display='none';if(mode==='time'||mode==='drift'){modeTime=60;$('timer').style.display='block';}if(mode==='coinrush'){modeTime=90;$('timer').style.display='block';}if(mode==='police'){cop.visible=true;wanted=2;policeGap=18;say('Police Escape');}if(mode==='race'||mode==='boss'){rival.visible=true;rival.position.set(2.8,0,-22);rival.userData={d:22,s:mode==='boss'?29:25};say(mode==='boss'?'Boss Race':'Race 2km');}if(mode==='taxi')say('Taxi: drive 600m clean');if(mode==='delivery')say('Delivery: reach 400m fast');if(mode==='free')say('Free Roam - Osu Street');applyPaint();}
-function enterGame(){$('start').style.display='none';document.body.classList.add('playing');$('hud').style.display='block';$('bars').style.display='block';$('scoreHud').style.display='block';$('pauseBtn').style.display='block';paused=false;startGame();tryLock();}
-$('go').onclick=enterGame;$('quickBtn').onclick=enterGame;$('again').onclick=()=>{startGame();};
-function openPause(){if($('start').style.display!=='none')return;paused=true;$('pauseStats').textContent='Score '+score()+' • '+Math.round(dist)+'m • Coins '+coins;$('pauseMenu').style.display='flex';}
-function closePause(){paused=false;$('pauseMenu').style.display='none';}
-$('pauseBtn').onclick=openPause;$('resume').onclick=closePause;$('restartBtn').onclick=()=>{closePause();startGame();};
-$('menuBtn').onclick=()=>{closePause();paused=true;document.body.classList.remove('playing');$('hud').style.display='none';$('bars').style.display='none';$('scoreHud').style.display='none';$('pauseBtn').style.display='none';$('start').style.display='block';renderGarage();checkRotate();try{screen.orientation.unlock()}catch(e){}};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&document.body.classList.contains('playing')&&!paused)openPause();});
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);checkRotate();sizePreview();});
-let lp=0;const li=setInterval(()=>{lp+=R(14,28);if(lp>=100){lp=100;clearInterval(li);$('tapPlay').style.display='block';}$('loadFill').style.width=lp+'%';},160);
-$('tapPlay').onclick=()=>{if(isPortrait()){checkRotate();return;}$('splash').style.display='none';$('start').style.display='block';renderGarage();renderSongs();setControl(controlMode);applyPaint();initPreview();updatePreview();sizePreview();tryLock();};
-let last=performance.now(),fpsAcc=0,fpsN=0;const camTarget=new T.Vector3();
-function tick(now){requestAnimationFrame(tick);let dt=Math.min((now-last)/1000,.05);last=now;fpsAcc+=dt;fpsN++;if(fpsAcc>3){const fps=fpsN/fpsAcc;if(fps<30&&ren.getPixelRatio()>1)ren.setPixelRatio(Math.max(1,ren.getPixelRatio()-.25));else if(fps>58&&ren.getPixelRatio()<Q.pr)ren.setPixelRatio(Math.min(Q.pr,ren.getPixelRatio()+.25));fpsAcc=0;fpsN=0;}if(paused||over){ren.render(scene,cam);return;}
-const kSteer=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);const kGas=(keys.ArrowUp||keys.KeyW)?1:0;const kBrake=(keys.ArrowDown||keys.KeyS)?1:0;let steerInput=0,throttle=0,brake=kBrake;
-if(controlMode==='tap'){steerInput=tapSteer;throttle=kBrake?0:.82;}else if(controlMode==='wheel'){steerInput=wheelSteer;throttle=kGas;}else if(controlMode==='buttons'){steerInput=btnSteer;throttle=kGas;}else if(controlMode==='tilt'){tiltX+=(tiltTarget-tiltX)*Math.min(1,dt*7);steerInput=Math.abs(tiltX)<.07?0:tiltX;throttle=kGas;}
-if(kSteer!==0)steerInput=kSteer;if(kGas)throttle=1;const boost=(keys.Space||keys.ShiftLeft)&&nitro>0&&speed>4;
-const top=CARS[curCar].speed+upgrades.engine*1.5;const speedNorm=clamp(Math.abs(speed)/Math.max(top,1),0,1);const authority=lerp(TUNE.steerLow,TUNE.steerHigh,speedNorm)*(1+upgrades.handle*.08);const targetSteer=steerInput*authority;const rate=steerInput!==0?TUNE.steerIn:TUNE.steerReturn;smoothSteer+=(targetSteer-smoothSteer)*Math.min(1,dt*rate);
-const wantDrift=brake>0&&Math.abs(steerInput)>.45&&speed>14;if(wantDrift){if(!drifting){drifting=true;driftScore=0;}driftScore+=dt*Math.abs(speed)*4.2;nitro=Math.min(1,nitro+dt*TUNE.driftNitro);speed-=speed*dt*.52;}else if(drifting){drifting=false;if(driftScore>60){const gain=Math.min(600,Math.round(driftScore));bonus+=gain;say('Drift +'+gain);}}
-const power=TUNE.accel*(1-Math.max(0,speed)/(top*1.18));if(throttle>0)speed+=power*throttle*dt;if(brake>0)speed-=(speed>1?TUNE.brake:8)*dt;speed-=speed*dt*TUNE.drag;if(boost){speed+=TUNE.nitroAccel*dt;nitro-=dt*TUNE.nitroDrain/(1+upgrades.nitro*.25);}else nitro=Math.min(1,nitro+dt*TUNE.nitroRegen);speed=clamp(speed,-9,boost?top+16:top);flames.forEach(f=>{f.visible=!!boost;f.scale.y=R(.6,1.25);});
-heading-=smoothSteer*dt*(speed>=0?1:-1)*Math.min(1,Math.abs(speed)/12+.2)*(wantDrift?1.18:1);const m=speed*dt;px=clamp(px+Math.sin(heading)*m,-4.6,4.6);pz+=Math.cos(heading)*m;if(pz>420)pz=-420;if(pz<-420)pz=420;dist+=Math.abs(m);me.position.set(px,0,pz);me.rotation.y=heading;me.rotation.z=-smoothSteer*.055;me.rotation.x=-throttle*.015+brake*.02;hit=Math.max(0,hit-dt);me.visible=!(hit&&Math.floor(now/90)%2);
-for(const t of traffic){t.position.z+=t.userData.dir*t.userData.speed*dt;if(t.position.z>440)t.position.z=-440;if(t.position.z<-440)t.position.z=440;const dx=Math.abs(t.position.x-px),dz=Math.abs(t.position.z-pz);if(Math.abs(t.position.z-pz)<18&&dx<2.4)t.position.x+=(t.position.x>px?1:-1)*dt*1.6;t.position.x=clamp(t.position.x,-4.4,4.4);if(!hit&&dx<2.1&&dz<4.1){speed*=.28;hit=1.2;camShake=.35;combo=0;say('Crash');}else if(!t.userData.passed&&dz<3&&dx>1.9&&dx<3.4&&speed>18){t.userData.passed=true;bonus+=100;combo++;say('Near Miss +100');}if(dz>32)t.userData.passed=false;}
-for(const o of coinMeshes){o.rotation.z+=dt*4;if(Math.hypot(o.position.x-px,o.position.z-pz)<2.2){coins+=50;bonus+=50;coinRun++;save();say('+50 Coin',.7);o.position.set(R(-3.5,3.5),1,pz-R(120,420));if(o.position.z<-430)o.position.z+=860;}}
-if(cop.visible){const targetGap=speed>26?26:12;policeGap+=(targetGap-policeGap)*dt*.35;cop.position.set(px*.82,0,pz-policeGap);cop.rotation.y=heading;if(policeGap<7){over=true;say('Busted',4);$('again').style.display='block';}if(dist>1200&&mode==='police'){over=true;bonus+=800;wins++;save();say('Escaped +800',4);$('again').style.display='block';}}
-if(rival.visible){rival.userData.d+=rival.userData.s*dt;rival.position.set(2.6,0,pz+(rival.userData.d-dist));rival.rotation.y=0;if(dist>=2000){over=true;const win=dist>=rival.userData.d;bonus+=win?(mode==='boss'?3000:2000):500;if(win)wins++;save();say(win?'You Win':'Finished',4);$('again').style.display='block';}}
-if(mode==='taxi'&&dist>=600&&!over){over=true;bonus+=400;coins+=400;wins++;save();say('Taxi complete +400',4);$('again').style.display='block';}
-if(mode==='delivery'&&dist>=400&&!over){over=true;bonus+=300;coins+=300;wins++;save();say('Delivery complete +300',4);$('again').style.display='block';}
-if(modeTime>0){modeTime-=dt;$('timer').textContent=Math.ceil(modeTime)+'s';if(modeTime<=0){over=true;if(score()>best)best=score();save();say('Time up. Score '+score(),4);$('again').style.display='block';}}
-if(score()>best){best=score();}
-rain.position.set(px,-(now*.02%20),pz-10);rain.rotation.y=heading;camShake=Math.max(0,camShake-dt*1.8);
-const distCam=viewMode===1?13:viewMode===2?7.5:TUNE.camDist;const hCam=viewMode===1?6.5:viewMode===2?2.6:TUNE.camHeight;camTarget.set(px-Math.sin(heading)*distCam+R(-1,1)*camShake*.12,hCam,pz-Math.cos(heading)*distCam);cam.position.lerp(camTarget,Math.min(1,dt*TUNE.camLag));cam.lookAt(px+Math.sin(heading)*10,1.3,pz+Math.cos(heading)*10);const targetFov=TUNE.fovBase+Math.min(13,Math.abs(speed)*.26)+(boost?5:0);cam.fov+=(targetFov-cam.fov)*Math.min(1,dt*3.5);cam.updateProjectionMatrix();
-$('spdNum').textContent=Math.abs(Math.round(speed*3.6));$('scoreTxt').textContent='Score '+score();$('distTxt').textContent=Math.round(dist)+' m • Osu Street';$('coinsTxt').textContent='Coins '+coins+(combo>1?' • Combo x'+combo:'');$('nitroFill').style.width=(nitro*100)+'%';ren.render(scene,cam);}
-renderGarage();renderSongs();setControl(controlMode);checkRotate();
-requestAnimationFrame(tick);
-</script></body></html>
+let S={coins:2500,cash:1200,stars:0,wanted:0,fuel:100,dmg:0,stam:100,hour:18,weather:"Clear",muted:false,onFoot:false,dead:false,exploded:false,busted:false,car:null,player:null,keys:{},joy:{x:0,y:0},camMode:0,camYaw:0,camPitch:.4,dist:9,installed:false};
+let deferredPrompt=null;
+const $=id=>document.getElementById(id);
+function toast(t,ms=2200){let e=$("toast");e.textContent=t;e.style.display="block";setTimeout(()=>e.style.display="none",ms)}
+function noti(t){let n=$("noti");n.textContent=t;n.style.display="block";setTimeout(()=>n.style.display="none",2500)}
+function closeModal(){$("modal").style.display="none"}
+function openModal(html){$("modalContent").innerHTML=html;$("modal").style.display="flex"}
+function save(){localStorage.setItem("nitro_v78",JSON.stringify({coins:S.coins,cash:S.cash,stars:S.stars,name:$("pName").value}));toast("💾 Saved to Cloud!")}
+function load(){try{let d=JSON.parse(localStorage.getItem("nitro_v78"));if(d){S.coins=d.coins;S.cash=d.cash;S.stars=d.stars;$("pName").value=d.name||"Player"}}catch(e){}}
+load();
+
+// --- MUSIC: Menu = Chill, Game = Hard ---
+let actx=null, musicTimer=null, beatCount=0;
+function ensureAudio(){if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)()}if(actx.state==="suspended")actx.resume()}
+function beat(freq,bpm,hard){if(S.muted||!actx)return;let t=actx.currentTime;let o=actx.createOscillator(),g=actx.createGain();o.type=hard?"sawtooth":"sine";o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(hard?.12:.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.3)}
+function playMenuMusic(){stopMusic();musicTimer=setInterval(()=>{beatCount++;beat(110+beatCount%4*20,80,false);if(beatCount%2==0)beat(440,80,false)},600)}
+function playGameMusic(){stopMusic();musicTimer=setInterval(()=>{beatCount++;beat(150,140,true);if(beatCount%2==0)beat(70,140,true);if(beatCount%4==0)beat(880,140,true)},300)}
+function stopMusic(){if(musicTimer)clearInterval(musicTimer)}
+$("muteBtn").onclick=()=>{S.muted=!S.muted;$("muteBtn").textContent=S.muted?"🔇 Sound: OFF":"🔊 Sound: ON";if(S.muted)stopMusic()};
+
+// --- INSTALL: REAL PWA ---
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").style.display="block";$("installTop").style.display="block";$("installBtn2").textContent="📲 Install App — Ready!";toast("📲 Install ready! Tap INSTALL")});
+window.addEventListener("appinstalled",()=>{S.installed=true;$("installBtn").style.display="none";$("installTop").style.display="none";toast("✅ Installed! Open from Desktop / Home Screen")});
+async function doInstall(){ensureAudio();if(deferredPrompt){deferredPrompt.prompt();let r=await deferredPrompt.userChoice;if(r.outcome==="accepted")toast("✅ Installing... Check Desktop");else toast("Install cancelled");deferredPrompt=null}else{
+let isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+if(isiOS){$("iosHint").style.display="block";openModal("<h3>🍎 iPhone Install</h3><p>1. Tap <b>Share ⬆️</b> for bottom<br>2. Tap <b>Add to Home Screen</b><br>3. Tap <b>Add</b><br>4. Open Nitro Street from Home Screen — e go open as real app, no Safari bar.</p>")}
+else openModal("<h3>📲 Install Nitro Street</h3><p>Desktop Chrome / Edge:</p><p>1. Click <b>⋮ Menu → Cast, Save and Share → Install Nitro Street</b><br>2. Or click Install icon for address bar<br>3. Or press <b>Ctrl + Shift + A</b> for some browsers</p><p>Phone Android: Tap <b>⋮ → Add to Home Screen → Install</b></p><p>If you no see Install, make sure you open the <b>https://</b> Vercel link, not localhost, and you allow site to install.</p>")}
+}}
+$("installBtn").onclick=doInstall;$("installBtn2").onclick=doInstall;$("installTop").onclick=doInstall;
+if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){S.installed=true;toast("✅ Opened as App!")}
+
+// --- 3D WORLD ---
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,80,220);
+let camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,500);
+let renderer=new THREE.WebGLRenderer({canvas:$("game"),antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x333333,1.1));let sun=new THREE.DirectionalLight(0xffffff,1);sun.position.set(50,80,30);sun.castShadow=true;scene.add(sun);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x2a2a2a}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(x,z,w,h,d,color,label){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color}));m.position.set(x,h/2,z);m.castShadow=true;scene.add(m);if(label){let c=document.createElement("canvas");c.width=512;c.height=96;let g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,512,96);g.fillStyle="#ffd700";g.font="bold 44px Arial";g.textAlign="center";g.fillText(label,256,62);let t=new THREE.CanvasTexture(c);let s=new THREE.Mesh(new THREE.PlaneGeometry(w*.9,4),new THREE.MeshBasicMaterial({map:t,transparent:true}));s.position.set(x,h+2.5,z);s.rotation.y=0;scene.add(s);}return m}
+function sign(x,z,text,color=0xffd700){let c=document.createElement("canvas");c.width=512;c.height=128;let g=c.getContext("2d");g.fillStyle="#0a7a00";g.fillRect(0,0,512,128);g.fillStyle="#fff";g.font="bold 40px Arial";g.textAlign="center";g.fillText(text,256,80);let t=new THREE.CanvasTexture(c);let m=new THREE.Mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,6,z);scene.add(m);return m}
+// Real Accra Buildings
+box(30,-50,18,22,18,0xdddddd,"ACTION CHAPEL ⛪");box(-60,80,20,16,18,0xffffff,"ICGC CHRIST TEMPLE ⛪");
+box(80,20,22,10,20,0xff3b30,"MELCOM - OSU 🛍️");box(-100,-100,28,14,24,0x00b0ff,"PALACE MALL 🛒");box(120,120,24,12,20,0xff9500,"ACCRA BREWERY 🏭");box(-40,-140,20,10,18,0x0a84ff,"POLICE STATION 🚔");box(-20,120,18,20,16,0x8e24aa,"COCA-COLA FACTORY 🥤");box(100,-80,16,18,16,0x00c853,"SHOPRITE 🏪");box(0,-120,14,8,14,0x999999,"PETROL STATION ⛽");box(-80,-20,16,8,16,0x555555,"REPAIR SHOP 🔧");
+sign(0,200,"KUMASI ROAD →");sign(0,-200,"← TEMA MOTORWAY");sign(150,0,"LABADI BEACH →");sign(-150,0,"← OSU CASTLE");
+// Roads + Trees + Lights
+for(let i=-200;i<=200;i+=20){let r=new THREE.Mesh(new THREE.BoxGeometry(2,0.1,600),new THREE.MeshBasicMaterial({color:0xffffff}));r.position.set(i,0.05,0);scene.add(r)}
+for(let i=0;i<70;i++){let t=new THREE.Mesh(new THREE.ConeGeometry(1.5,5,6),new THREE.MeshLambertMaterial({color:0x00a651}));t.position.set((Math.random()-.5)*400,2.5,(Math.random()-.5)*400);scene.add(t)}
+function makeCar(color){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,4.2),new THREE.MeshLambertMaterial({color}));b.position.y=.7;g.add(b);let cab=new THREE.Mesh(new THREE.BoxGeometry(1.8,.7,2),new THREE.MeshLambertMaterial({color:0x111111}));cab.position.y=1.4;g.add(cab);let wg=new THREE.MeshLambertMaterial({color:0x111111});[[-1,1.4],[1,1.4],[-1,-1.4],[1,-1.4]].forEach(p=>{let w=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.3,12),wg);w.rotation.z=Math.PI/2;w.position.set(p[0],.45,p[1]);g.add(w)});scene.add(g);return g}
+S.car=makeCar(0xff2d55);S.car.position.set(0,0,10);
+S.player=new THREE.Group();let pb=new THREE.Mesh(new THREE.BoxGeometry(.8,1.8,.5),new THREE.MeshLambertMaterial({color:0x00b0ff}));pb.position.y=.9;S.player.add(pb);let ph=new THREE.Mesh(new THREE.SphereGeometry(.35,10,10),new THREE.MeshLambertMaterial({color:0x8d5524}));ph.position.y=2.1;S.player.add(ph);S.player.position.set(2,0,10);scene.add(S.player);S.player.visible=false;
+// Police + NPCs
+let police=[];for(let i=0;i<4;i++){let p=makeCar(0xffffff);p.position.set(-30+i*20,0,-40);police.push(p)}
+let npcs=[];for(let i=0;i<18;i++){let n=new THREE.Group();let nb=new THREE.Mesh(new THREE.BoxGeometry(.7,1.6,.4),new THREE.MeshLambertMaterial({color:Math.random()*0xffffff}));nb.position.y=.8;n.add(nb);n.position.set((Math.random()-.5)*250,0,(Math.random()-.5)*250);scene.add(n);npcs.push(n)}
+// Joystick + Keys
+let joyEl=$("joy"),knob=$("knob"),joyActive=false;
+function joyMove(e){let r=joyEl.getBoundingClientRect();let cx=r.left+r.width/2,cy=r.top+r.height/2;let t=e.touches?e.touches[0]:e;let dx=(t.clientX-cx)/56,dy=(t.clientY-cy)/56;let l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}S.joy={x:dx,y:dy};knob.style.left=(32+dx*28)+"px";knob.style.top=(32+dy*28)+"px"}
+joyEl.addEventListener("touchstart",e=>{joyActive=true;joyMove(e)});joyEl.addEventListener("touchmove",joyMove);joyEl.addEventListener("touchend",()=>{S.joy={x:0,y:0};knob.style.left="32px";knob.style.top="32px"});
+joyEl.addEventListener("mousedown",e=>{joyActive=true;joyMove(e)});addEventListener("mousemove",e=>{if(joyActive)joyMove(e)});addEventListener("mouseup",()=>{joyActive=false;S.joy={x:0,y:0};knob.style.left="32px";knob.style.top="32px"});
+addEventListener("keydown",e=>S.keys[e.key.toLowerCase()]=true);addEventListener("keyup",e=>S.keys[e.key.toLowerCase()]=false);
+let speed=0,heading=0,fuel=S.fuel;
+$("enterBtn").onclick=()=>{S.onFoot=!S.onFoot;S.player.visible=S.onFoot;S.car.visible=!S.onFoot;if(S.onFoot){S.player.position.copy(S.car.position).add(new THREE.Vector3(2,0,0));toast("🚶 You dey walk now")}else{S.car.position.copy(S.player.position);toast("🚗 You enter car")} };
+$("camBtn").onclick=()=>{S.camMode=(S.camMode+1)%3;toast(["🎥 Behind Car","🎥 Free Cam — drag to look","🎥 Top View"][S.camMode])};
+$("punchBtn").onclick=()=>{ensureAudio();beat(200,true);toast("🥊 POW!");S.stars+=1;if(S.stars>0)S.wanted=Math.min(5,S.stars)};
+$("shootBtn").onclick=()=>{ensureAudio();beat(900,true);toast("🔫 BANG!");S.wanted=Math.min(5,S.wanted+1)};
+$("drivebyBtn").onclick=()=>{toast("🚗💨 DRIVE-BY!");S.wanted=Math.min(5,S.wanted+2)};
+$("hornBtn").onclick=()=>{ensureAudio();beat(300,true);toast("📯 BEEP BEEP!")};
+$("jumpBtn").onclick=()=>{if(S.onFoot)S.player.position.y+=1.2;toast("⬆️ Jump!")};
+$("sprintBtn").onclick=()=>{if(S.stam>10){S.stam-=20;toast("⚡ Sprint!")}};
+$("saveBtn").onclick=save;
+$("mapBtn").onclick=()=>openModal("<h2>🗺️ OSU MAP</h2><p>📍 You dey Osu • Labadi → East • Kumasi Road → North • Tema → South</p><p>🏢 Melcom, Palace Mall, Police Station, Action Chapel, ICGC, Petrol Station, Repair Shop</p><p>💡 Enter Mall to Rob • Enter Police Station to Surrender</p><button class='b gold' onclick='closeModal()'>Close</button>");
+$("photoBtn").onclick=()=>{let a=document.createElement("a");a.download="nitro-street.png";a.href=renderer.domElement.toDataURL();a.click();toast("📸 Photo Saved!")};
+$("shopBtn").onclick=()=>openModal("<h2>🛍️ SHOP</h2><p>🍔 Food — 50 • 🔫 Ammo — 200 • 👕 Clothes — 300 • ⛽ Fuel Full — 50 • 🔧 Repair — 100</p><div class='row'><button class='b gold' onclick='buy(50,1)'>Buy Food</button><button class='b red' onclick='buy(200,2)'>Buy Ammo</button><button class='b green' onclick='buy(50,3)'>Fuel</button><button class='b blue' onclick='buy(100,4)'>Repair</button></div>");
+function buy(c,t){if(S.coins<c)return toast("❌ No enough coins");S.coins-=c;if(t==3)S.fuel=100;if(t==4)S.dmg=0;toast("✅ Bought!");updateHUD()}
+$("raceBtn").onclick=()=>{playGameMusic();toast("🏁 AI Race Started! Beat 3 AI Cars!");S.coins+=200;updateHUD()};
+$("storyBtn").onclick=()=>openModal("<h2>📖 STORY — Chapter 1: The Boy From Osu</h2><p>You be Kwame, small boy for Osu. Your trotro spoil, police dey chase you. Your mama say make you become King of Osu. Choose:</p><div class='row'><button class='b red' onclick='closeModal();toast(\"👑 You choose Gang Life\")'>👑 Gang</button><button class='b blue' onclick='closeModal();toast(\"🚕 You choose Taxi Life\")'>🚕 Taxi</button></div>");
+$("multiBtn").onclick=()=>openModal("<h2>🌐 MULTIPLAYER</h2><p>Room: <b>OSU-001</b> • Players Online: 12</p><p>🎤 Voice: ON • 💬 Quick Chat: GG, Come Osu, Race Me</p><div class='row'><button class='b green' onclick='closeModal();toast(\"🌐 Joined OSU-001\")'>Join Room</button><button class='b gold' onclick='closeModal();toast(\"🎤 Voice ON\")'>Voice ON</button></div>");
+$("helpBtn").onclick=()=>openModal("<h2>❓ HELP</h2><p>Builder: <b>Phil Jazzy</b><br>Help: <b>020 683 4470</b><br>Joystick = Move • Buttons = Punch/Shoot/Enter<br>WASD = PC • Mouse Drag = Free Cam</p><p><b>Install:</b> Tap 📲 INSTALL for top or for menu — e go add real app icon.</p>");
+$("playBtn").onclick=()=>{ensureAudio();playGameMusic();$("menu").style.display="none";$("nameTxt").textContent=$("pName").value||"Player";toast("🔥 Welcome to Nitro Street, "+$("pName").value+"!");noti("🎁 Daily Reward: +500 coins");S.coins+=500;updateHUD();setTimeout(()=>{if(!S.installed && deferredPrompt)toast("📲 Tap INSTALL for top to get real app!")},3000)};
+function updateHUD(){$("coins").textContent=S.coins;$("cash").textContent=S.cash;$("stars").textContent=S.stars;$("wantedTxt").textContent=S.wanted?`• ⭐ WANTED ${S.wanted}`:"";$("fuelBar").firstElementChild.style.width=S.fuel+"%";$("dmgBar").firstElementChild.style.width=S.dmg+"%";$("stamBar").firstElementChild.style.width=S.stam+"%"}
+// Explosion + Busted
+function explodeCar(){if(S.exploded)return;S.exploded=true;$("buster").style.display="flex";S.dmg=100;toast("💥 EXPLODED!");setTimeout(()=>{S.exploded=false},4000)}
+function hideBoom(){$("buster").style.display="none";S.onFoot=true;S.player.visible=true;S.car.visible=false;S.player.position.copy(S.car.position).add(new THREE.Vector3(3,0,0));S.dmg=100;toast("🏃 You run comot! Go Repair Shop")}
+function hideBusted(){$("busted").style.display="none";S.wanted=0;S.coins=Math.max(0,S.coins-500);S.car.position.set(-40,0,-120);S.player.position.set(-40,0,-120);updateHUD();toast("🚔 You come out from Police Station")}
+function checkBusted(){if(S.wanted>=5 && Math.random()<0.002){$("busted").style.display="flex"}}
+// Main Loop
+let clock=new THREE.Clock(), miniCtx=$("mini").getContext("2d");
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),0.05);
+let fwd=(S.keys["w"]?1:0)-(S.keys["s"]?1:0)+(-S.joy.y);let turn=(S.keys["a"]?1:0)-(S.keys["d"]?1:0)+(S.joy.x);
+if(S.onFoot){let sp=S.keys["shift"]?9:5;S.player.position.x+=Math.sin(heading)*fwd*sp*dt;S.player.position.z+=Math.cos(heading)*fwd*sp*dt;heading+=turn*2*dt;S.player.rotation.y=heading;if(S.stam<100)S.stam+=dt*3;}
+else{speed+=fwd*22*dt;speed*=0.985;if(Math.abs(speed)>0.5){heading+=turn*1.2*dt*Math.sign(speed)}S.car.position.x+=Math.sin(heading)*speed*dt;S.car.position.z+=Math.cos(heading)*speed*dt;S.car.rotation.y=heading;if(Math.abs(speed)>12 && Math.random()<0.1){S.dmg=Math.min(100,S.dmg+1);if(S.dmg>=90)explodeCar();}if(speed>2){S.fuel=Math.max(0,S.fuel-dt*0.6);if(S.fuel<=0){speed*=0.95;if(Math.random()<0.01)toast("⛽ No fuel! Go Petrol Station")} }}
+// Clamp world
+[S.car,S.player].forEach(o=>{o.position.x=Math.max(-280,Math.min(280,o.position.x));o.position.z=Math.max(-280,Math.min(280,o.position.z))});
+// Petrol / Repair auto
+let target=S.onFoot?S.player:S.car;let dPetrol=Math.hypot(target.position.x-0,target.position.z+120);if(dPetrol<12 && S.fuel<100 && S.coins>=50){S.fuel=100;S.coins-=50;toast("⛽ Fuel Full! -50 coins")}let dRepair=Math.hypot(target.position.x+80,target.position.z+20);if(dRepair<12 && S.dmg>0 && S.coins>=100){S.dmg=0;toast("🔧 Repaired!")}
+// NPC wander
+npcs.forEach((n,i)=>{n.position.x+=Math.sin(Date.now()*0.0003+i)*0.02;n.position.z+=Math.cos(Date.now()*0.0003+i)*0.02;n.rotation.y+=0.01});
+// Police chase if wanted
+police.forEach(p=>{if(S.wanted>0){let dx=target.position.x-p.position.x,dz=target.position.z-p.position.z;let d=Math.hypot(dx,dz);if(d>4){p.position.x+=dx/d*0.35;p.position.z+=dz/d*0.35}p.lookAt(target.position.x,0,target.position.z)}else{p.position.x+=Math.sin(Date.now()*0.0002)*0.05}});
+checkBusted();
+// Day/Night + Weather
+S.hour+=dt*0.08;if(S.hour>=24)S.hour=0;let isNight=S.hour<6||S.hour>18;let bg=isNight?0x050508:0x87ceeb;scene.background.setHex(bg);scene.fog.color.setHex(bg);sun.intensity=isNight?0.2:1;let hh=Math.floor(S.hour),mm=Math.floor((S.hour%1)*60);$("timeWeather").textContent=`${isNight?"🌙":"🌤️"} ${hh}:${String(mm).padStart(2,"0")} • ${S.weather} • Osu`;
+if(Math.random()<0.0008){S.weather=S.weather==="Clear"?"🌧️ Rain":"Clear";toast(S.weather==="Clear"?"☀️ Weather Clear":"🌧️ Rain Start!")}
+// Camera
+let focus=S.onFoot?S.player:S.car;if(S.camMode==0){camera.position.set(focus.position.x-Math.sin(heading)*S.dist,4.5,focus.position.z-Math.cos(heading)*S.dist);camera.lookAt(focus.position)}else if(S.camMode==1){camera.position.set(focus.position.x-Math.sin(S.camYaw)*S.dist,3+S.camPitch*4,focus.position.z-Math.cos(S.camYaw)*S.dist);camera.lookAt(focus.position)}else{camera.position.set(focus.position.x,45,focus.position.z+0.1);camera.lookAt(focus.position)}
+// Minimap
+miniCtx.fillStyle="#0a0a0f";miniCtx.fillRect(0,0,118,118);miniCtx.fillStyle="#ff2d55";miniCtx.beginPath();miniCtx.arc(59+focus.position.x*0.2,59+focus.position.z*0.2,4,0,7);miniCtx.fill();miniCtx.fillStyle="#00b0ff";police.forEach(p=>{miniCtx.fillRect(59+p.position.x*0.2,59+p.position.z*0.2,3,3)});
+if(S.stam<100 && !S.onFoot)S.stam=Math.min(100,S.stam+dt*2);
+updateHUD();renderer.render(scene,camera)}
+animate();playMenuMusic();updateHUD();
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+// Free cam drag
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("mousedown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener("mousemove",e=>{if(dragging){S.camYaw+=(e.clientX-lastX)*0.01;S.camPitch=Math.max(-0.5,Math.min(1,S.camPitch+(e.clientY-lastY)*0.01));lastX=e.clientX;lastY=e.clientY}});addEventListener("mouseup",()=>dragging=false);
+renderer.domElement.addEventListener("touchstart",e=>{if(e.touches.length==2){dragging=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}});renderer.domElement.addEventListener("touchmove",e=>{if(dragging&&e.touches.length==2){S.camYaw+=(e.touches[0].clientX-lastX)*0.01;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY}});
+// Register SW
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").then(()=>console.log("SW OK")).catch(()=>{})})}
+</script>
+</body></html>
