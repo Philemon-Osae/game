@@ -1,11 +1,16 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nitro Street">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>NITRO STREET: ACCRA — Story &amp; Open World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -298,7 +303,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
   <div class="phone-icon"></div>
   <h2>Rotate to Landscape</h2>
   <p>NITRO STREET: ACCRA is built for landscape gameplay across phones, tablets, laptops, and TVs.</p>
-  <button id="bypassRotate" class="primary" style="padding:10px 20px">Continue Anyway</button>
+  <button id="bypassRotate" class="primary" style="padding:10px 20px" onclick="document.getElementById('rotateLock').style.display='none'">Continue Anyway</button>
 </div>
 
 <!-- ═══════════════ AAA MAIN MENU ═══════════════ -->
@@ -309,6 +314,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
       <div class="stat-pill rank"><span class="lbl">RANK</span><span class="val" id="mRank">LV 1</span></div>
       <div class="stat-pill cash"><span class="lbl">CASH</span><span class="val" id="mCash">$500</span></div>
       <div class="stat-pill"><span class="lbl">STORY</span><span class="val" id="mStory">0/4</span></div>
+      <button id="btnInstallPwa" class="cyan" style="height:30px;padding:0 10px;font-size:9px" hidden>INSTALL APP</button>
       <button id="muteBtn" style="height:30px;padding:0 10px;font-size:9px">SFX ON</button>
     </div>
   </div>
@@ -472,8 +478,16 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
 <script>
 (() => {
 'use strict';
+window.addEventListener('error',function(ev){
+  var b=document.getElementById('errBanner');
+  if(!b){b=document.createElement('div');b.id='errBanner';b.style.cssText='position:fixed;left:8px;bottom:8px;right:8px;z-index:9999;background:rgba(180,20,30,0.95);color:#fff;padding:10px 12px;border-radius:8px;font:700 11px/1.4 monospace;word-break:break-word;user-select:text';document.body.appendChild(b);}
+  b.textContent='ERROR L'+(ev.lineno||'?')+': '+(ev.message||'Unknown error');
+});
 const $=id=>document.getElementById(id), T=window.THREE;
 const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const at=(m,x,y,z)=>{m.position.set(x,y,z);return m;};
+let clock=0,nearFood=null,nearHawker=null,nearBeachDJ=false,nearForeman=false,nearSportAct=null;
+const _bypass=$('bypassRotate');if(_bypass)_bypass.onclick=()=>$('rotateLock').style.display='none';
 if(!T){$('menuOverlay').innerHTML='<div style="margin:auto;text-align:center;color:#fff"><h2>Could not load Three.js</h2></div>';return;}
 
 /* ═══════════════ DATA & SAVE ═══════════════ */
@@ -554,15 +568,15 @@ const DEFAULT_SAVE={
 };
 function loadSave(){
   try{
-    const raw=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!raw) return structuredClone(DEFAULT_SAVE);
-    const s=Object.assign(structuredClone(DEFAULT_SAVE),raw);
+    const raw=JSON.parse(localStorage.getItem(SAVE_KEY)); if(!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    const s=Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)),raw);
     s.settings=Object.assign({},DEFAULT_SAVE.settings,raw.settings||{});
     s.ammo=Object.assign({},DEFAULT_SAVE.ammo,raw.ammo||{});
     s.mag=Object.assign({},DEFAULT_SAVE.mag,raw.mag||{});
     if(!Array.isArray(s.owned)||!s.owned.includes('fists')) s.owned=['fists','pistol'];
     if(!s.daily||s.daily.date!==todayKey()) s.daily=defaultDaily(todayKey());
     return s;
-  }catch(e){return structuredClone(DEFAULT_SAVE);}
+  }catch(e){return JSON.parse(JSON.stringify(DEFAULT_SAVE));}
 }
 let S=loadSave();
 const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}};
@@ -670,7 +684,7 @@ const COAT_FINISHES=[
 ];
 const flakeNormalTex=makeTex(128,128,(g,w,h)=>{g.fillStyle='#808080';g.fillRect(0,0,w,h);for(let i=0;i<1600;i++){const v=110+Math.floor(Math.random()*55);g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);}},4,4);
 const makeCarPaintMat=(p,coatIdx)=>{
-  const f=COAT_FINISHES[coatIdx??(S&&typeof S.coat==='number'?S.coat:1)]||COAT_FINISHES[1];
+  const f=COAT_FINISHES[(coatIdx!==undefined&&coatIdx!==null)?coatIdx:(S&&typeof S.coat==='number'?S.coat:1)]||COAT_FINISHES[1];
   return new T.MeshPhysicalMaterial({
     color:p.color,
     map:makeFlakeTex('#'+p.color.toString(16).padStart(6,'0')),
@@ -1031,7 +1045,7 @@ const bfPole=new T.Mesh(new T.CylinderGeometry(0.1,0.12,3.4,6),darkTrimMat);bfPo
 const bfArm=new T.Mesh(new T.BoxGeometry(1.1,0.12,0.12),darkTrimMat);bfArm.position.set(-0.5,3.3,0);bagFrame.add(bfArm);
 const punchBag=new T.Mesh(new T.CylinderGeometry(0.34,0.34,1.35,12),std(0xdc2626,0.1,0.7));punchBag.position.set(-0.9,2.15,0);bagFrame.add(punchBag);
 bagFrame.position.set(106.5,0.18,90);parkGroup.add(bagFrame);
-let bagSwing=0,nearSportAct=null;
+let bagSwing=0;
 
 /* ═══════════════ SPINTEX INDUSTRIAL ZONE (FACTORY & JOBS) ═══════════════ */
 const IND_BOUNDS={minX:128,maxX:172,minZ:-52,maxZ:-8};
@@ -1083,7 +1097,7 @@ const indWorkers=[];
   indWorkers.push({mesh:wk,baseX:wx,phase:ph});
 });
 const FACTORY_CRATE_PTS=[[138,-22],[148,-24],[152,-33],[139,-36]];
-let nearForeman=false;
+
 
 /* ═══════════════ CLEAR 3D TRAFFIC LIGHTS ═══════════════ */
 const trafficLights=[]; // {x,z,nsMats:[r,y,g],ewMats:[r,y,g]}
@@ -1236,7 +1250,7 @@ function buildInterior(door){
     // Pulpit + Pastor NPC in suit & collar
     const pulpit=new T.Mesh(new T.BoxGeometry(2.2,1.3,1.2),std(0x6b4423,0.1,0.7));pulpit.position.set(0,0.65,-4.6);interiorGroup.add(pulpit);
     const pastor=makeCharacter({shirt:0x111827,pants:0x0f172a,skin:0x5e3b25});
-    pastor.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.16,0.08,0.05),std(0xffffff,0.1,0.5)),{position:new T.Vector3(0,1.44,0.15)}));
+    pastor.add(at(new T.Mesh(new T.BoxGeometry(0.16,0.08,0.05),std(0xffffff,0.1,0.5)),0,1.44,0.15));
     pastor.position.set(0,0,-5.7);scene.remove(pastor);interiorGroup.add(pastor);
     interiorInteractables.push({x:0,z:-3.0,label:'Press E — Speak with Pastor (Blessing & Heal)',action:()=>{
       S.hp=100;S.armor=Math.max(S.armor,50);if(wanted>0){wanted=Math.max(0,wanted-1);updateWantedUI();}
@@ -1253,7 +1267,7 @@ function buildInterior(door){
     // PLAYABLE INSTRUMENTS ON STAGE!
     // 1) Keyboard / Organ
     const keysMesh=new T.Mesh(new T.BoxGeometry(2.4,0.95,0.8),std(0x1f2937,0.3,0.4));keysMesh.position.set(-5.2,0.48,-5.2);interiorGroup.add(keysMesh);
-    keysMesh.add(Object.assign(new T.Mesh(new T.BoxGeometry(2.1,0.12,0.5),std(0xf8fafc,0.1,0.4)),{position:new T.Vector3(0,0.52,0.1)}));
+    keysMesh.add(at(new T.Mesh(new T.BoxGeometry(2.1,0.12,0.5),std(0xf8fafc,0.1,0.4)),0,0.52,0.1));
     interiorInteractables.push({x:-5.2,z:-3.7,label:'Press E — Play Keyboard / Organ',action:playOrganChord});
     // 2) Praise Drum Kit
     const kick=new T.Mesh(new T.CylinderGeometry(0.6,0.6,0.65,12),std(0xb91c1c,0.3,0.4));kick.rotation.x=Math.PI/2;kick.position.set(5.2,0.6,-5.2);interiorGroup.add(kick);
@@ -1299,13 +1313,13 @@ function exitInterior(){
 
 /* ═══════════════ VEHICLES: CARS + MOTORCYCLES ═══════════════ */
 function makeSportsCar(paintCfg,isPlayer=false,isPolice=false,kindName='SPORTS COUPE'){
-  const g=new T.Group(),paintMat=isPlayer?makeCarPaintMat(paintCfg):new T.MeshPhysicalMaterial({color:paintCfg.color,metalness:paintCfg.metal??0.62,roughness:paintCfg.rough??0.22,clearcoat:0.88,clearcoatRoughness:0.06,reflectivity:0.9,envMapIntensity:1.55});
+  const g=new T.Group(),paintMat=isPlayer?makeCarPaintMat(paintCfg):new T.MeshPhysicalMaterial({color:paintCfg.color,metalness:paintCfg.metal!==undefined?paintCfg.metal:0.62,roughness:paintCfg.rough!==undefined?paintCfg.rough:0.22,clearcoat:0.88,clearcoatRoughness:0.06,reflectivity:0.9,envMapIntensity:1.55});
   const bodyParts=[];
   const ao=new T.Mesh(new T.PlaneGeometry(2.55,5.2),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.44,depthWrite:false}));ao.rotation.x=-Math.PI/2;ao.position.y=0.04;g.add(ao);
   const ch=new T.Group();g.add(ch);
   const lower=new T.Mesh(new T.BoxGeometry(1.98,0.42,4.65),paintMat);lower.position.y=0.52;lower.castShadow=renderer.shadowMap.enabled;ch.add(lower);bodyParts.push(lower);
   const hood=new T.Mesh(new T.BoxGeometry(1.88,0.16,1.5),paintMat);hood.position.set(0,0.72,1.48);hood.rotation.x=0.1;ch.add(hood);bodyParts.push(hood);
-  ch.add(Object.assign(new T.Mesh(new T.BoxGeometry(1.62,0.52,2.05),glassMat),{position:new T.Vector3(0,1.06,-0.2)}));
+  ch.add(at(new T.Mesh(new T.BoxGeometry(1.62,0.52,2.05),glassMat),0,1.06,-0.2));
   const roof=new T.Mesh(new T.BoxGeometry(1.56,0.09,1.6),paintMat);roof.position.set(0,1.34,-0.28);ch.add(roof);bodyParts.push(roof);
   const flL=new T.Mesh(new T.ConeGeometry(0.14,1.15,8),new T.MeshBasicMaterial({color:0x38d6ff,transparent:true,opacity:0.88}));flL.rotation.x=-Math.PI/2;flL.position.set(-0.56,0.32,-2.95);flL.visible=false;ch.add(flL);
   const flR=flL.clone();flR.position.x=0.56;ch.add(flR);
@@ -1345,20 +1359,20 @@ function makeMotorcycle(color=0xe06018,name='ACCRA SPORT BIKE'){
 /* ═══════════════ CHARACTERS & WEAPON DROPS ═══════════════ */
 function makeCharacter({skin=0x6b4630,shirt=0x1d3557,pants=0x161920,shoes=0x0e1014,hair=0x141210,isPolice=false,isEnemy=false}={}){
   const g=new T.Group(),sM=std(skin,0.05,0.65),shM=std(shirt,0.12,0.72),pM=std(pants,0.08,0.8),hM=std(hair,0.1,0.85),foM=std(shoes,0.15,0.6);
-  const leg=x=>{const p=new T.Group();p.position.set(x,0.84,0);p.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.21,0.44,0.22),pM),{position:new T.Vector3(0,-0.22,0)}));p.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.18,0.42,0.19),pM),{position:new T.Vector3(0,-0.62,0)}));p.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.2,0.1,0.3),foM),{position:new T.Vector3(0,-0.82,0.05)}));g.add(p);return p;};
+  const leg=x=>{const p=new T.Group();p.position.set(x,0.84,0);p.add(at(new T.Mesh(new T.BoxGeometry(0.21,0.44,0.22),pM),0,-0.22,0));p.add(at(new T.Mesh(new T.BoxGeometry(0.18,0.42,0.19),pM),0,-0.62,0));p.add(at(new T.Mesh(new T.BoxGeometry(0.2,0.1,0.3),foM),0,-0.82,0.05));g.add(p);return p;};
   const legL=leg(-0.13),legR=leg(0.13);
   const torso=new T.Mesh(new T.BoxGeometry(0.46,0.58,0.26),shM);torso.position.y=1.15;torso.castShadow=renderer.shadowMap.enabled;g.add(torso);
-  if(isPolice){g.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.49,0.42,0.29),std(0x101824,0.3,0.5)),{position:new T.Vector3(0,1.16,0)}));g.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.08,0.08,0.04),std(0xffd24c,0.8,0.2)),{position:new T.Vector3(-0.12,1.28,0.15)}));}
-  if(isEnemy){g.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.48,0.1,0.28),std(0xd62828,0.2,0.6)),{position:new T.Vector3(0,1.32,0)}));}
-  g.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.27,0.3,0.27),sM),{position:new T.Vector3(0,1.66,0)}));
-  g.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.29,0.1,0.3),isPolice?std(0x10203a,0.2,0.6):hM),{position:new T.Vector3(0,1.81,0)}));
-  const arm=x=>{const p=new T.Group();p.position.set(x,1.38,0);p.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.15,0.34,0.16),shM),{position:new T.Vector3(0,-0.17,0)}));p.add(Object.assign(new T.Mesh(new T.BoxGeometry(0.13,0.3,0.14),sM),{position:new T.Vector3(0,-0.46,0)}));g.add(p);return p;};
+  if(isPolice){g.add(at(new T.Mesh(new T.BoxGeometry(0.49,0.42,0.29),std(0x101824,0.3,0.5)),0,1.16,0));g.add(at(new T.Mesh(new T.BoxGeometry(0.08,0.08,0.04),std(0xffd24c,0.8,0.2)),-0.12,1.28,0.15));}
+  if(isEnemy){g.add(at(new T.Mesh(new T.BoxGeometry(0.48,0.1,0.28),std(0xd62828,0.2,0.6)),0,1.32,0));}
+  g.add(at(new T.Mesh(new T.BoxGeometry(0.27,0.3,0.27),sM),0,1.66,0));
+  g.add(at(new T.Mesh(new T.BoxGeometry(0.29,0.1,0.3),isPolice?std(0x10203a,0.2,0.6):hM),0,1.81,0));
+  const arm=x=>{const p=new T.Group();p.position.set(x,1.38,0);p.add(at(new T.Mesh(new T.BoxGeometry(0.15,0.34,0.16),shM),0,-0.17,0));p.add(at(new T.Mesh(new T.BoxGeometry(0.13,0.3,0.14),sM),0,-0.46,0));g.add(p);return p;};
   const armL=arm(-0.31),armR=arm(0.31);
   const gun=new T.Mesh(new T.BoxGeometry(0.07,0.12,0.44),darkTrimMat);gun.position.set(0,-0.58,0.18);gun.visible=false;armR.add(gun);
   const muzzle=new T.Mesh(new T.SphereGeometry(0.15,8,8),new T.MeshBasicMaterial({color:0xffdd66}));muzzle.position.set(0,-0.58,0.48);muzzle.visible=false;armR.add(muzzle);
   g.userData={legL,legR,armL,armR,gun,muzzle,walkPhase:Math.random()*6,muzzleTimer:0,punchTimer:0};scene.add(g);return g;
 }
-let isDancing=false,nearBeachDJ=false;
+let isDancing=false;
 function toggleDance(){
   if(mode!=='playing') return;
   if(!onFoot){toast('Step out of your vehicle (E) to dance!');return;}
@@ -1480,7 +1494,7 @@ const hawkers=[];
   scene.remove(h);exteriorGroup.add(h);
   hawkers.push({mesh:h,ix,iz,curbX,curbZ,good:gInfo,phase:i*0.9,shoutCd:rand(2,6)});
 });
-let nearHawker=null;nearFood=null;
+nearFood=null;
 
 // Accra Street Food Vendors (Waakye, Jollof, Kelewele) with live buyer queues & people eating!
 const FOOD_SPOTS=[
@@ -1491,7 +1505,7 @@ const FOOD_SPOTS=[
   {name:'LABADI GRILL',food:'GRILLED CHICKEN',price:20,hp:60,x:-14,z:302,yaw:0,color:0xe11d48},
 ];
 const foodStalls=[],foodEaters=[];
-let nearFood=null;
+
 FOOD_SPOTS.forEach((sp,idx)=>{
   const g=new T.Group(),hex='#'+sp.color.toString(16).padStart(6,'0');
   // Stall counter, awning & sign
@@ -1504,7 +1518,7 @@ FOOD_SPOTS.forEach((sp,idx)=>{
   [-1.2,1.1].forEach(ox=>{const pot=new T.Mesh(new T.CylinderGeometry(0.45,0.4,0.48,12),chromeMat);pot.position.set(ox,1.32,0);g.add(pot);});
   // Vendor NPC behind counter
   const vendor=makeCharacter({shirt:0xffffff,pants:0x1f2937,skin:0x633f27});
-  vendor.add(Object.assign(new T.Mesh(new T.CylinderGeometry(0.18,0.16,0.28,10),std(0xffffff,0.05,0.9)),{position:new T.Vector3(0,1.96,0)}));
+  vendor.add(at(new T.Mesh(new T.CylinderGeometry(0.18,0.16,0.28,10),std(0xffffff,0.05,0.9)),0,1.96,0));
   vendor.position.set(0,0,-1.35);scene.remove(vendor);g.add(vendor);
 
   // Queue / Line of 3 customers waiting in line to buy!
@@ -1562,7 +1576,7 @@ const explosions=[];let shakeAmt=0;
 function triggerExplosion(pos){sfxExplosion();shakeAmt=Math.max(shakeAmt,0.9);const ball=new T.Mesh(new T.SphereGeometry(1,14,12),new T.MeshBasicMaterial({color:0xffa02e,transparent:true,opacity:0.95}));ball.position.copy(pos);ball.position.y+=1;scene.add(ball);const ring=new T.Mesh(new T.RingGeometry(0.8,1.8,28),new T.MeshBasicMaterial({color:0xffd86b,side:T.DoubleSide,transparent:true,opacity:0.85}));ring.rotation.x=-Math.PI/2;ring.position.set(pos.x,0.22,pos.z);scene.add(ring);explosions.push({ball,ring,life:0,max:0.65});for(let i=0;i<9;i++)spawnSmoke(pos.x+rand(-1.5,1.5),1.2,pos.z+rand(-1.5,1.5),i%2?0x2a2a2e:0xff7b1c,1.2,1.4,rand(2,4),2.4);const focus=onFoot?player.position:activeCar.position;if(focus.distanceTo(pos)<11)damagePlayer(28);enemies.forEach(e=>{if(e.alive&&e.mesh.position.distanceTo(pos)<13)damageEnemy(e,140);});cops.forEach(c=>{if(c.active&&(c.onFoot?c.officer.position:c.car.position).distanceTo(pos)<13)damageCop(c,140);});raiseWanted(2,true);awardStyle('BOOM!',120,'red');}
 
 /* ═══════════════ STATE & DIALOGUE ═══════════════ */
-let mode='menu',onFoot=false,heading=0,camYaw=0,viewIdx=0,speed=0,carY=0,carVY=0,airTime=0,nitro=1,gear=1,rpm=1,shiftT=0,footY=0,footVY=0,steerAngle=0,chassisPitch=0,chassisRoll=0,wanted=0,crimeTimer=0,fireCd=0,reloadT=0,hitMarkerT=0,dmgFlashT=0,clock=0,toastT=0,nearDoor=null,nearCar=null,nearIntAct=null,activeMission=null,storyActive=false,storyQueue=[],keys={},mouseDown=false,menuOrbit=0;
+let mode='menu',onFoot=false,heading=0,camYaw=0,viewIdx=0,speed=0,carY=0,carVY=0,airTime=0,nitro=1,gear=1,rpm=1,shiftT=0,footY=0,footVY=0,steerAngle=0,chassisPitch=0,chassisRoll=0,wanted=0,crimeTimer=0,fireCd=0,reloadT=0,hitMarkerT=0,dmgFlashT=0,toastT=0,nearDoor=null,nearCar=null,nearIntAct=null,activeMission=null,storyActive=false,storyQueue=[],keys={},mouseDown=false,menuOrbit=0;
 function toast(msg,dur=2.2){const el=$('toast');el.textContent=msg;el.hidden=false;toastT=dur;}
 function showDialogue(lines,onDone=null){storyQueue=[...lines];const step=()=>{if(!storyQueue.length){$('storyBox').hidden=true;if(onDone)onDone();return;}const l=storyQueue.shift();$('storyAvatar').textContent=l.av||'K';$('storyName').textContent=l.who;$('storyText').textContent=l.text;$('storyBox').hidden=false;};$('storyNextBtn').onclick=step;step();}
 
@@ -2182,9 +2196,29 @@ function tick(now){
   skyDome.position.copy(camera.position);renderer.render(scene,camera);
 }
 
-setTimeOfDay(S.settings.timeIdx??1);applyQuality();refreshMenuUI();requestAnimationFrame(tick);
+
+/* ═══════════════ INSTALLABLE PWA (SW + BEFOREINSTALLPROMPT) ═══════════════ */
+let deferredInstallPrompt=null;
+const installBtn=$('btnInstallPwa');
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstallPrompt=e;
+  if(installBtn) installBtn.hidden=false;
+});
+if(installBtn){
+  installBtn.onclick=async()=>{
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const {outcome}=await deferredInstallPrompt.userChoice;
+    if(outcome==='accepted') toast('Nitro Street installed!');
+    deferredInstallPrompt=null;installBtn.hidden=true;
+  };
+}
+window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.hidden=true;toast('App installed!');});
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+}
+setTimeOfDay((S.settings.timeIdx!==undefined?S.settings.timeIdx:1));applyQuality();refreshMenuUI();requestAnimationFrame(tick);
 })();
 </script>
 </body>
 </html>
-```
