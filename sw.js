@@ -1,7 +1,7 @@
-const CACHE = "nitro-street-v93";
+const CACHE = "nitro-street-v104";
 const FILES = [
   "./",
-  "./index.html",
+  "./index.html?v=104",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -27,6 +27,19 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // Never cache HTML - always fetch fresh, fallback to cache only if offline
+  if (e.request.url.includes("index.html") || e.request.destination === "document") {
+    e.respondWith(
+      fetch(e.request)
+        .then(r => {
+          const copy = r.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy));
+          return r;
+        })
+        .catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then(r => {
