@@ -24,7 +24,7 @@ body{background:#000;color:#fff;overflow:hidden}
 #controls button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-weight:900;cursor:pointer}
 #controls .big{width:76px;height:76px;background:#ff6a00}
 #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#ffcc00;color:#000;padding:12px 18px;border-radius:99px;font-weight:900;display:none;z-index:99}
-/* ===== IMPROVED MENU ===== */
+#err{position:fixed;left:10px;bottom:100px;right:10px;background:#ff0000;color:#fff;padding:10px;border-radius:10px;display:none;z-index:999;font-size:12px;white-space:pre-wrap}
 #menu{position:fixed;inset:0;z-index:50;overflow-y:auto;background:linear-gradient(180deg,rgba(5,5,15,.55),rgba(0,0,0,.92)),radial-gradient(800px 400px at 80% 10%,rgba(255,100,0,.35),transparent),radial-gradient(600px 400px at 10% 90%,rgba(255,200,0,.18),transparent),#05050f;padding:14px 14px 40px}
 .menu-wrap{max-width:1100px;margin:0 auto}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -38,19 +38,18 @@ body{background:#000;color:#fff;overflow:hidden}
 .hero h1 span{color:#ff9a00;text-shadow:0 0 30px rgba(255,100,0,.8)}
 .hero p{color:#ccc;margin:8px 0 14px;font-size:13px}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.chip{background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800}
+.chip{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);padding:8px 12px;border-radius:99px;font-size:12px;font-weight:800}
 .chip b{color:#ffcc00}
 .heroBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .btnBig{padding:16px;border:0;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer}
-.btnOrange{background:linear-gradient(90deg,#ff9a00,#ff3d00);color:#fff;box-shadow:0 10px 30px rgba(255,60,0,.4)}
-.btnDark{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px)}
+.btnOrange{background:linear-gradient(90deg,#ff9a00,#ff3d00);color:#fff}
+.btnDark{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
 .btn{width:100%;padding:14px;border:0;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin:6px 0}
 .yellow{background:#ffcc00}.orange{background:linear-gradient(90deg,#ff9a00,#ff3d00);color:#fff}.dark{background:#222;color:#fff}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px;scrollbar-width:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px}
 .tabBtn{white-space:nowrap;padding:10px 16px;border-radius:99px;border:1px solid #333;background:#111;color:#fff;font-weight:800;cursor:pointer}
 .tabBtn.active{background:#ffcc00;color:#000;border-color:#ffcc00}
-.section{margin-top:14px}
-.section h3{font-size:16px;margin:10px 0 8px}
+.section{margin-top:14px}.section h3{font-size:16px;margin:10px 0 8px}
 .cardGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:700px){.cardGrid{grid-template-columns:1fr 1fr 1fr 1fr}.hero h1{font-size:78px}.hero{padding:26px}}
 .storyCard{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;position:relative;overflow:hidden}
@@ -72,6 +71,7 @@ select{width:100%;padding:11px;background:#111;color:#fff;border:1px solid #333;
 </style></head>
 <body>
 <canvas id="game"></canvas>
+<div id="err"></div>
 <div class="hud" id="top"><div class="pill">$<span id="cash">600</span></div><div class="pill">LV 1</div><div><div style="font-size:10px">HP</div><div class="bar"><i id="hp"></i></div><div style="font-size:10px">AR</div><div class="bar"><i id="ar"></i></div></div><div class="pill" id="wanted">★☆☆☆☆</div><button class="pill" onclick="toggleMenu()" style="pointer-events:auto">MENU</button><button class="pill" onclick="cycleTime()" style="pointer-events:auto">DAY</button><button class="pill" onclick="toggleRadio()" style="pointer-events:auto">RADIO</button></div>
 <div id="mini"><div id="miniDot"></div></div>
 <div id="obj"><b id="objTitle">OSU BOULEVARD</b><div id="objText">Freeroam — Drive, eat, fight, become King.</div></div>
@@ -79,26 +79,10 @@ select{width:100%;padding:11px;background:#111;color:#fff;border:1px solid #333;
 <div id="phone"><b>KOFI 📞</b><div id="phoneText"></div><button class="btn yellow" onclick="closePhone()">CONTINUE ▶</button></div>
 <div id="controls"><button onclick="press('left')">◀</button><button onclick="press('right')">▶</button><button onclick="dance()">DANCE</button><button class="big" onclick="press('nitro')">NITRO</button><button onclick="press('brake')">BRAKE</button><button class="big" onclick="press('gas')">GAS</button></div>
 <div id="toast"></div>
-
-<!-- MENU -->
 <div id="menu"><div class="menu-wrap">
 <div class="topbar"><div class="logo">PHIL JAZZY • NITRO STREET</div><div class="live"><i></i> LIVE CITY • 24 PLAYERS</div></div>
-<div class="hero">
-<div style="font-size:11px;letter-spacing:3px;color:#ffcc00;font-weight:900">ACCRA • STORY & OPEN WORLD</div>
-<h1>NITRO<br><span>STREET</span></h1>
-<p>GTA 6 x Payback 3 — Drive, Walk, Fight, Become King of Accra.</p>
-<div class="stats"><div class="chip">💰 CASH <b id="cash2">$600</b></div><div class="chip">🏆 RANK <b>LV 1</b></div><div class="chip">📖 STORY <b id="storyCount2">0/4</b></div><div class="chip">⭐ WANTED <b id="wanted2">☆☆☆☆☆</b></div></div>
-<div class="heroBtns"><button class="btnBig btnOrange" onclick="startGame('story')">▶ START STORY</button><button class="btnBig btnDark" onclick="startGame('freeroam')">🌍 FREEROAM</button></div>
-<div class="small">Osu • Makola • Labadi • Sports Park — Tap FREEROAM to enter instantly</div>
-</div>
-<div class="tabs" id="menuTabs">
-<button class="tabBtn active" onclick="setMenuTab(this,'story')">📖 Story Mode</button>
-<button class="tabBtn" onclick="setMenuTab(this,'contracts')">🎯 Side Contracts</button>
-<button class="tabBtn" onclick="setMenuTab(this,'daily')">📅 Daily</button>
-<button class="tabBtn" onclick="setMenuTab(this,'armory')">🔫 Armory</button>
-<button class="tabBtn" onclick="setMenuTab(this,'garage')">🎨 Garage</button>
-<button class="tabBtn" onclick="setMenuTab(this,'settings')">⚙️ Settings</button>
-</div>
+<div class="hero"><div style="font-size:11px;letter-spacing:3px;color:#ffcc00;font-weight:900">ACCRA • STORY & OPEN WORLD</div><h1>NITRO<br><span>STREET</span></h1><p>GTA 6 x Payback 3 — Drive, Walk, Fight, Become King of Accra.</p><div class="stats"><div class="chip">💰 CASH <b id="cash2">$600</b></div><div class="chip">🏆 RANK <b>LV 1</b></div><div class="chip">📖 STORY <b id="storyCount2">0/4</b></div><div class="chip">⭐ WANTED <b id="wanted2">☆☆☆☆☆</b></div></div><div class="heroBtns"><button class="btnBig btnOrange" onclick="startGame('story')">▶ START STORY</button><button class="btnBig btnDark" onclick="startGame('freeroam')">🌍 FREEROAM</button></div><div class="small">Osu • Makola • Labadi • Sports Park</div></div>
+<div class="tabs"><button class="tabBtn active" onclick="setMenuTab(this,'story')">📖 Story Mode</button><button class="tabBtn" onclick="setMenuTab(this,'contracts')">🎯 Side Contracts</button><button class="tabBtn" onclick="setMenuTab(this,'daily')">📅 Daily</button><button class="tabBtn" onclick="setMenuTab(this,'armory')">🔫 Armory</button><button class="tabBtn" onclick="setMenuTab(this,'garage')">🎨 Garage</button><button class="tabBtn" onclick="setMenuTab(this,'settings')">⚙️ Settings</button></div>
 <div id="tab"></div>
 <div class="section"><h3>📖 STORY MODE — 4 CHAPTERS</h3><div class="cardGrid">
 <div class="storyCard" style="--c:#ffcc00"><div class="num">CH.1 • EAST LEGON</div><h4>Wake-Up</h4><p>Phil wakes, Kofi calls. First drive, first hustle.</p><div class="reward">🎁 $300</div><button class="playBtn orange" onclick="playChapter(1)">PLAY ▶</button></div>
@@ -114,27 +98,26 @@ select{width:100%;padding:11px;background:#111;color:#fff;border:1px solid #333;
 <button class="spawnBtn" onclick="teleport(120,-80,'Club Accra')"><b>🪩</b><span>Club Accra</span></button>
 <button class="spawnBtn" onclick="teleport(-180,-120,'Makola Dirt Rd')"><b>🟤</b><span>Makola Dirt Rd</span></button>
 </div></div>
-<div class="section glass"><h3 style="margin-top:0">⚙️ GRAPHICS • AUDIO • CONTROLS</h3><div class="row"><select id="quality" onchange="setQuality(this.value)"><option>High Graphics</option><option>Medium Graphics</option><option>Low Graphics (Fast)</option></select><select onchange="toggleRadio()"><option>🎵 Radio: Afrobeats</option><option>🎵 Radio: Highlife</option><option>🔇 Radio: Off</option></select></div><p style="font-size:12px;color:#aaa;margin-top:10px;line-height:1.6">WASD Drive • Shift Nitro • Space Drift • H Horn • E Interact • F Shoot • 1-5 Weapons • R Reload • G Dance • Q Radio<br>Mobile: Left = Steer • Right = Gas / Brake / Nitro</p><div class="row" style="margin-top:10px"><button class="btnBig btnOrange" onclick="startGame('freeroam')">▶ PLAY NOW</button><button class="btnBig btnDark" onclick="localStorage.clear();location.reload()">↺ RESET SAVE</button></div></div>
-<div class="small">Built by Phil Jazzy • Nitro Street: Accra v104 • PWA Ready</div>
+<div class="section glass"><h3 style="margin-top:0">⚙️ GRAPHICS • AUDIO • CONTROLS</h3><div class="row"><select id="quality" onchange="setQuality(this.value)"><option>High Graphics</option><option>Medium Graphics</option><option>Low Graphics (Fast)</option></select><select onchange="toggleRadio()"><option>🎵 Radio: Afrobeats</option><option>🎵 Radio: Highlife</option><option>🔇 Radio: Off</option></select></div><p style="font-size:12px;color:#aaa;margin-top:10px;line-height:1.6">WASD Drive • Shift Nitro • Space Drift • H Horn • E Interact • F Shoot • 1-5 Weapons • R Reload • G Dance • Q Radio</p><div class="row" style="margin-top:10px"><button class="btnBig btnOrange" onclick="startGame('freeroam')">▶ PLAY NOW</button><button class="btnBig btnDark" onclick="localStorage.clear();location.reload()">↺ RESET SAVE</button></div></div>
+<div class="small">Built by Phil Jazzy • Nitro Street: Accra v105 • PWA Ready</div>
 </div></div>
-
+<script>window.onerror=function(m,s,l){var e=document.getElementById('err');e.style.display='block';e.innerText='ERROR: '+m+' @ line '+l;};window.addEventListener('unhandledrejection',function(ev){var e=document.getElementById('err');e.style.display='block';e.innerText='ERROR: '+ev.reason;});</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ===== SAVE =====
-let save=JSON.parse(localStorage.getItem('nitro_v104')||'{"cash":600,"hp":100,"story":0,"weapons":["Fists","9mm"]}');
+let save=JSON.parse(localStorage.getItem('nitro_v105')||'{"cash":600,"hp":100,"story":0,"weapons":["Fists","9mm"]}');
 let cash=save.cash,hp=save.hp,wanted=0,storyDone=save.story,fuel=100,dmg=0,speed=0,heading=0,danceMode=false,radioOn=false,timeOfDay='day',chapter=0;
-function saveGame(){localStorage.setItem('nitro_v104',JSON.stringify({cash,hp,story:storyDone,weapons:save.weapons}));}
+function saveGame(){localStorage.setItem('nitro_v105',JSON.stringify({cash,hp,story:storyDone,weapons:save.weapons}));}
 function toast(t){let e=document.getElementById('toast');e.innerText=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800);}
 function updateHUD(){document.getElementById('cash').innerText=cash;document.getElementById('hp').style.width=hp+'%';document.getElementById('kmh').innerText=Math.round(speed);document.getElementById('gear').innerText=`G${speed>90?3:speed>45?2:1} • SPORTS COUPE • FUEL ${Math.round(fuel)}% • DMG ${Math.round(dmg)}%`;document.getElementById('wanted').innerText='★'.repeat(wanted)+'☆'.repeat(5-wanted);let c2=document.getElementById('cash2');if(c2)c2.innerText='$'+cash;let s2=document.getElementById('storyCount2');if(s2)s2.innerText=storyDone+'/4';}
 function setMenuTab(btn,name){document.querySelectorAll('.tabBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');showTab(name);updateHUD();}
 function showTab(t){let h='';if(t==='story')h=`<div class="card"><b>STORY MODE</b>${[1,2,3,4].map(i=>`<div style="border:1px solid #444;padding:10px;border-radius:12px;margin:8px 0"><b>Ch.${i} — ${['East Legon Wake-Up','The Dusty Shortcut','Precinct Raid','King of Accra'][i-1]}</b><br><button class="btn orange" onclick="playChapter(${i})">PLAY CHAPTER ${i}</button></div>`).join('')}</div>`;if(t==='contracts')h=`<div class="card"><b>SIDE CONTRACTS</b><br>• Checkpoint Rush +$250<br>• Escape Chase +$400<br>• Briefcase +$300<br><button class="btn yellow" onclick="startContract()">START CONTRACT</button></div>`;if(t==='daily')h=`<div class="card"><b>DAILY</b><br>• 130 KM/H +$250 • Earn $3000 +$300 • Defeat 3 +$400</div>`;if(t==='armory')h=`<div class="card"><b>OSU ARMORY</b><br>SMG $550 <button class="btn yellow" onclick="buy('SMG',550)">BUY</button>Shotgun $900 <button class="btn yellow" onclick="buy('Shotgun',900)">BUY</button>Carbine $1400 <button class="btn yellow" onclick="buy('Carbine',1400)">BUY</button><br>Medkit $30 <button class="btn yellow" onclick="buyMed()">BUY</button></div>`;if(t==='garage')h=`<div class="card"><b>GARAGE & PAINT</b><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${['#ff0000','#00ff00','#0000ff','#ffffff','#ffcc00','#000000'].map(c=>`<button class="btn" style="background:${c}" onclick="paint('${c}')">PAINT</button>`).join('')}</div><button class="btn orange" onclick="upgrade()">TURBO $500</button></div>`;if(t==='settings')h=`<div class="card"><b>SETTINGS</b><br>Quality, Radio, Controls — see bottom of menu.</div>`;document.getElementById('tab').innerHTML=h;}
 function buy(w,p){if(cash>=p){cash-=p;save.weapons.push(w);toast(w+' BOUGHT');saveGame();updateHUD();}else toast('NOT ENOUGH CASH');}
 function buyMed(){if(cash>=30){cash-=30;hp=100;toast('+100 HP');saveGame();updateHUD();}}
-function paint(c){if(carBody)carBody.material.color.set(c);toast('PAINT APPLIED');}
+function paint(c){if(typeof carBody!=='undefined'&&carBody)carBody.material.color.set(c);toast('PAINT APPLIED');}
 function upgrade(){if(cash>=500){cash-=500;toast('TURBO +20%');saveGame();updateHUD();}else toast('NEED $500');}
-function teleport(x,z,label){player.position.set(x,0.5,z);heading=Math.PI;document.getElementById('objTitle').innerText=label;toast('TELEPORTED: '+label);}
+function teleport(x,z,label){if(typeof player==='undefined'){toast('WAIT - GAME LOADING');return;}player.position.set(x,0.5,z);heading=Math.PI;document.getElementById('objTitle').innerText=label;toast('TELEPORTED: '+label);}
 function startContract(){toast('CONTRACT STARTED — FOLLOW BEACON');document.getElementById('objText').innerText='Contract: Reach Labadi Beach. +$250';}
-function setQuality(q){renderer.setPixelRatio(q.includes('Low')?1:q.includes('Medium')?1.5:2);toast('QUALITY: '+q);}
+function setQuality(q){if(typeof renderer!=='undefined')renderer.setPixelRatio(q.includes('Low')?1:q.includes('Medium')?1.5:2);toast('QUALITY: '+q);}
 function playChapter(i){chapter=i;document.getElementById('menu').style.display='none';showPhone(i);}
 function showPhone(i){let lines={1:["KOFI: Phil! Wake up! East Legon boys dey wait.","PHIL: I dey come. King don wake."],2:["KOFI: Take Dusty Shortcut through Makola.","PHIL: Dust no fit stop me."],3:["KOFI: Raid Precinct locker.","PHIL: No mercy today."],4:["KOFI: Final fight. King of Accra dey line.","PHIL: Osu go remember my name."]};document.getElementById('phone').style.display='block';document.getElementById('phoneText').innerText=lines[i].join(' ');document.getElementById('objTitle').innerText='STORY Ch.'+i;}
 function closePhone(){document.getElementById('phone').style.display='none';}
@@ -144,7 +127,6 @@ function cycleTime(){timeOfDay=timeOfDay==='day'?'sunset':timeOfDay==='sunset'?'
 function toggleRadio(){radioOn=!radioOn;if(radioOn)playBeat();toast(radioOn?'RADIO ON 🎵':'RADIO OFF');}
 function dance(){danceMode=!danceMode;toast(danceMode?'AZONTO DANCE 💃':'DANCE OFF');if(danceMode)playBeat();}
 function press(a){if(a==='gas')speed=Math.min(160,speed+8);if(a==='brake')speed=Math.max(0,speed-20);if(a==='left')heading+=0.2;if(a==='right')heading-=0.2;if(a==='nitro'){speed=Math.min(190,speed+25);toast('NITRO 🔥');}}
-// ===== THREE WORLD =====
 let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,130,860);
 let camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.2,1900);
 let renderer=new THREE.WebGLRenderer({canvas:document.getElementById('game'),antialias:true});
@@ -167,7 +149,8 @@ for(let i=0;i<8;i++){let u=new THREE.Mesh(new THREE.ConeGeometry(3,2,8),new THRE
 let bonfire=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),new THREE.MeshBasicMaterial({color:0xff6600}));bonfire.position.set(60,1,210);scene.add(bonfire);
 let barrels=[];for(let i=0;i<10;i++){let b=new THREE.Mesh(new THREE.CylinderGeometry(1,1,2),new THREE.MeshLambertMaterial({color:0xff0000}));b.position.set(-100+Math.random()*200,1,-100+Math.random()*200);scene.add(b);barrels.push(b);}
 let traffic=[];for(let i=0;i<10;i++){let c=new THREE.Mesh(new THREE.BoxGeometry(3.5,1.4,1.8),new THREE.MeshLambertMaterial({color:i%2?0xffff00:0xffffff}));c.position.set(-200+Math.random()*400,0.7,-200+Math.random()*400);scene.add(c);traffic.push({m:c,dir:Math.random()*6.28,sp:8+Math.random()*6});}
-let npcs=[];for(let i=0;i<24;i++){let n=new THREE.Mesh(new THREE.CapsuleGeometry(0.5,1.2,4,8),new THREE.MeshLambertMaterial({color:i%3===0?0xff0000:i%3===1?0x800080:0x333333}));n.position.set(-200+Math.random()*400,1,-200+Math.random()*400);scene.add(n);npcs.push(n);}
+// FIXED: BoxGeometry instead of CapsuleGeometry for r128
+let npcs=[];for(let i=0;i<24;i++){let n=new THREE.Mesh(new THREE.BoxGeometry(0.9,1.8,0.6),new THREE.MeshLambertMaterial({color:i%3===0?0xff0000:i%3===1?0x800080:0x333333}));n.position.set(-200+Math.random()*400,1,-200+Math.random()*400);scene.add(n);npcs.push(n);}
 let vendors=[['Auntie Waakye',-20,20],['Osu Jollof',20,-30],['Kelewele',-60,-60],['Auntie Koko',80,40],['Labadi Grill',60,180]];
 vendors.forEach(v=>{let s=new THREE.Mesh(new THREE.BoxGeometry(3,2,2),new THREE.MeshLambertMaterial({color:0xffffff}));s.position.set(v[1],1,v[2]);scene.add(s);});
 let player=new THREE.Group();
