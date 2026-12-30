@@ -1,4 +1,4 @@
-const CACHE = "nitro-street-v92";
+const CACHE = "nitro-street-v93";
 const FILES = [
   "./",
   "./index.html",
