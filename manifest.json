@@ -1,7 +1,7 @@
 {
   "name": "Nitro Street",
   "short_name": "Nitro Street",
-  "description": "GTA 6 x Payback 3 — Open World Osu, Accra. Drive, Walk, Fight, Become King. Built by Phil Jazzy.",
+  "description": "GTA 6 x Payback 3 \u2014 Open World Osu, Accra. Drive, Walk, Fight, Become King. Built by Phil Jazzy.",
   "id": "./",
   "start_url": "./index.html?v=90",
   "scope": "./",
@@ -9,10 +9,7 @@
   "orientation": "landscape",
   "background_color": "#000000",
   "theme_color": "#000000",
-  "categories": [
-    "games",
-    "entertainment"
-  ],
+  "categories": ["games", "entertainment"],
   "icons": [
     {
       "src": "./icon-192.png",
